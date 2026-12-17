@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFE8E0">
+<meta name="robots" content="noindex">
+<title>Ancréa : essai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+#essai { position: sticky; top: 0; z-index: 25; display: flex; align-items: center; gap: var(--e3); min-height: 56px; padding: 6px var(--e2) 6px var(--e4); background: var(--peche); color: var(--nuit); }
+#essai-ligne { flex: 1; min-width: 0; font-size: var(--t-mini); line-height: 1.3; font-weight: 600; }
+#avis-btn { flex: none; min-height: 44px; padding: 0 var(--e4); border: 0; border-radius: var(--r-pilule); background: var(--blanc); color: var(--nuit); font-size: 15px; font-weight: 700; }
+.avis-voile { position: fixed; inset: 0; z-index: 90; background: rgba(22, 26, 58, .45); display: flex; align-items: flex-end; justify-content: center; }
+.avis-feuille { width: 100%; max-width: var(--largeur-max); max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--fond); border-radius: var(--r-bloc) var(--r-bloc) 0 0; padding: var(--e5) var(--e4) var(--e6); display: flex; flex-direction: column; gap: var(--e4); }
+.avis-entete { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); }
+.avis-feuille textarea.champ { min-height: 96px; }
+.avis-message { font-weight: 700; padding: var(--e4) var(--e5); border-radius: var(--r-carte); background: var(--peche); }
+.avis-message:empty { display: none; }
+@media (min-width: 640px) and (min-height: 600px) {
+  #essai { position: static; min-height: 0; padding: 4px 4px 4px var(--e5); border-radius: var(--r-pilule); }
+  #essai-ligne { font-size: var(--t-petit); }
+  .avis-voile { align-items: center; padding: var(--e4); }
+  .avis-feuille { max-width: 440px; border-radius: var(--r-bloc); }
+}
+</style>
+</head>
+<body>
+<header id="essai">
+<p id="essai-ligne">Essai d'Ancréa&nbsp;: données fictives, rien n'est enregistré.</p>
+<button type="button" id="avis-btn" aria-haspopup="dialog">Donner mon avis</button>
+</header>
+<div id="telephone">
+<div id="ecran">
+<div id="etats"></div>
+<div id="app"></div>
+</div>
+</div>
+<div id="avis" hidden>
+<div class="avis-voile" data-avis="voile">
+<form class="avis-feuille" role="dialog" aria-modal="true" aria-labelledby="avis-titre" novalidate>
+<div class="avis-entete">
+<h2 class="titre-h2" id="avis-titre" tabindex="-1">Donner mon avis</h2>
+<button type="button" class="btn-rond" data-avis="fermer" aria-label="Fermer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<p class="aide">Réponds à ce que tu veux. Ton avis part ensuite par message à la personne qui t'a envoyé ce lien.</p>
+<div class="champ-bloc"><label class="champ-libelle" for="avis-plu">Ce qui t'a plu</label><textarea class="champ" id="avis-plu" rows="3"></textarea></div>
+<div class="champ-bloc"><label class="champ-libelle" for="avis-gene">Ce qui t'a gêné</label><textarea class="champ" id="avis-gene" rows="3"></textarea></div>
+<div class="champ-bloc"><label class="champ-libelle" for="avis-utiliser">L'utiliserais-tu, et pourquoi&nbsp;?</label><textarea class="champ" id="avis-utiliser" rows="3"></textarea></div>
+<button type="submit" class="btn btn--principal">Envoyer mon avis</button>
+<p class="avis-message" role="status" aria-live="polite"></p>
+</form>
+</div>
+</div>
+<script src="script.js"></script>
+<script>
+'use strict';
+(function () {
+  const NB = ' ';
+  const bandeau = document.getElementById('essai');
+  const majBandeau = () => document.documentElement.style.setProperty('--bandeau', `${bandeau.offsetHeight}px`);
+  majBandeau();
+  if ('ResizeObserver' in window) new ResizeObserver(majBandeau).observe(bandeau);
+  else window.addEventListener('resize', majBandeau);
+
+  const bouton = document.getElementById('avis-btn');
+  const boite = document.getElementById('avis');
+  const titre = document.getElementById('avis-titre');
+  const message = boite.querySelector('.avis-message');
+  const QUESTIONS = [['avis-plu', "Ce qui m'a plu"], ['avis-gene', "Ce qui m'a gêné"], ['avis-utiliser', "Est-ce que je l'utiliserais"]];
+  const dire = (t) => { message.textContent = t; if (t) message.scrollIntoView({ block: 'nearest' }); };
+  const ouvrir = () => { dire(''); boite.hidden = false; titre.focus({ preventScroll: true }); };
+  const fermer = () => { boite.hidden = true; bouton.focus({ preventScroll: true }); };
+
+  bouton.addEventListener('click', ouvrir);
+  boite.addEventListener('click', (e) => {
+    const cible = e.target.closest('[data-avis]');
+    if (cible && (cible.dataset.avis === 'fermer' || e.target === cible)) fermer();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !boite.hidden) fermer(); });
+
+  function texteAvis() {
+    const reponses = QUESTIONS
+      .map(([id, question]) => [question, document.getElementById(id).value.trim()])
+      .filter(([, reponse]) => reponse)
+      .map(([question, reponse]) => `${question}${NB}:\n${reponse}`);
+    return reponses.length ? `Mon avis sur Ancréa\n\n${reponses.join('\n\n')}` : '';
+  }
+
+  function copier(texte) {
+    const fait = () => dire(`Ton avis est copié${NB}: colle-le dans un message à la personne qui t'a envoyé ce lien.`);
+    const secours = () => {
+      const zone = document.createElement('textarea');
+      zone.value = texte;
+      zone.setAttribute('readonly', '');
+      zone.style.position = 'fixed';
+      zone.style.opacity = '0';
+      document.body.appendChild(zone);
+      zone.select();
+      let reussi = false;
+      try { reussi = document.execCommand('copy'); } catch (err) { reussi = false; }
+      zone.remove();
+      if (reussi) fait();
+      else dire(`Ton avis n'a pas pu être copié${NB}: recopie tes réponses dans un message à la personne qui t'a envoyé ce lien.`);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(fait, secours);
+    else secours();
+  }
+
+  boite.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const texte = texteAvis();
+    if (!texte) { dire(`Écris au moins une réponse avant d'envoyer.`); return; }
+    if (navigator.share) {
+      navigator.share({ title: 'Mon avis sur Ancréa', text: texte })
+        .then(() => dire('Merci pour ton avis.'))
+        .catch((err) => { if (!err || err.name !== 'AbortError') copier(texte); });
+    } else {
+      copier(texte);
+    }
+  });
+}());
+</script>
+</body>
+</html>

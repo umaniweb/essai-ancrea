@@ -1,0 +1,1543 @@
+'use strict';
+(function () {
+  const NB = ' ';
+  const app = document.getElementById('app');
+  const panneau = document.getElementById('etats');
+  const btnEtats = document.getElementById('etats-btn');
+
+  /* ================= Icônes ================= */
+  const svg = (d) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const I = {
+    retour: svg('<path d="M15 5l-7 7 7 7"/>'),
+    fermer: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+    fleche: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    tel: svg('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'),
+    bulle: svg('<path d="M20.5 11.6a8 8 0 0 1-11.7 7.1L4 20l1.3-4.4A8 8 0 1 1 20.5 11.6z"/>'),
+    vent: svg('<path d="M3 8.5h10.5a3 3 0 1 0-3-3M3 15.5h14.5a3 3 0 1 1-3 3M3 12h6"/>'),
+    sablier: svg('<path d="M7 3h10M7 21h10M8 3v2.6a4 4 0 0 0 1.7 3.3L12 10.5l2.3-1.6A4 4 0 0 0 16 5.6V3M8 21v-2.6a4 4 0 0 1 1.7-3.3l2.3-1.6 2.3 1.6a4 4 0 0 1 1.7 3.3V21"/>'),
+    hautParleur: svg('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>'),
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    drapeau: svg('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+    crayon: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+    plus: svg('<path d="M12 5v14M5 12h14"/>'),
+    plume: svg('<path d="M20 4c-7 .5-12.5 5-13.5 12.5L4 20M7 16.5c5 0 9-2.6 10.4-8"/>'),
+    question: svg('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.4M12 17h.01"/>'),
+    lumiere: svg('<path d="M12 3v3M5.6 5.8l2 2M18.4 5.8l-2 2M3 14h18M7 14a5 5 0 0 1 10 0M8 18h8"/>'),
+    h: svg('<path d="M7 5v14M17 5v14M7 12h10"/>'),
+    eclair: svg('<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>'),
+    casque: svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 14h3v6H5.5A1.5 1.5 0 0 1 4 18.5zM20 14h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5z"/>'),
+    doc: svg('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),
+    partager: svg('<path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'),
+    envoyer: svg('<path d="M4 12l16-8-6 16-2.5-6.5z"/>'),
+    personne: svg('<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c0-3.7 3.1-6.2 7-6.2s7 2.5 7 6.2"/>'),
+    cadenas: svg('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    empreinte: svg('<path d="M7.5 5.5A8 8 0 0 1 20 12v1.5M4 12a8 8 0 0 1 1.3-4.4M12 8a4 4 0 0 1 4 4v2.5c0 2-.6 3.8-1.6 5.3M8 12a4 4 0 0 1 1-2.6M8 12v1.5c0 2.4-.7 4.6-2 6.4M12 12v2c0 3.1-1 6-2.8 8"/>'),
+    courriel: svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/>'),
+    dossier: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+    imprimante: svg('<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>'),
+    globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z"/>'),
+    soleil: svg('<path d="M3 19h18M7 15.5a5 5 0 0 1 10 0M12 5v2.5M5.6 8.1l1.6 1.6M18.4 8.1l-1.6 1.6"/>'),
+    marches: svg('<path d="M3 19.5h5v-4.5h4.5v-4.5H17V6h4"/>'),
+  };
+  const ICO_CRISE = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.6c-2.9-2-4.4-3.6-4.4-5.4 0-1.4 1.1-2.5 2.4-2.5.9 0 1.6.4 2 1.1.4-.7 1.1-1.1 2-1.1 1.3 0 2.4 1.1 2.4 2.5 0 1.8-1.5 3.4-4.4 5.4z" fill="#FF5F4A"/><path d="M3 13.6h2.6c.7 0 1.4.2 2 .7l1.3 1.1h3.4a1.6 1.6 0 0 1 0 3.2H9" stroke="#FFFFFF" stroke-width="2"/><path d="M12.6 17.8l5.1-2.5a1.6 1.6 0 0 1 1.9 2.5l-4.6 3.1c-.7.5-1.5.7-2.3.7H3" stroke="#FFFFFF" stroke-width="2"/></svg>`;
+  const ARCHE = (couleur = '#FF7865') => `<svg class="arche" aria-hidden="true" viewBox="0 0 300 200"><path d="M38 170a112 112 0 0 1 224 0" fill="none" stroke="${couleur}" stroke-width="33" stroke-linecap="round"/><path d="M85 170a65 65 0 0 1 130 0z" fill="${couleur}"/></svg>`;
+  const SIGNE = `<svg class="verrou__signe" aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#FF5F4A"/><path d="M6.6 23.4a11.4 11.4 0 0 1 22.8 0" fill="none" stroke="#161A3A" stroke-width="3.4" stroke-linecap="round"/><path d="M11.4 23.4a6.6 6.6 0 0 1 13.2 0z" fill="#161A3A"/></svg>`;
+
+  /* ================= Outils ================= */
+  const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const JOURS_SEM = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const dt = (s) => { const [a, m, j] = s.split('-').map(Number); return new Date(Date.UTC(a, m - 1, j)); };
+  const jourNum = (x) => (x.getUTCDate() === 1 ? '1<sup>er</sup>' : String(x.getUTCDate()));
+  const dateLongue = (s) => { const x = dt(s); return `${jourNum(x)} ${MOIS[x.getUTCMonth()]} ${x.getUTCFullYear()}`; };
+  const dateCourte = (s) => { const x = dt(s); return `${jourNum(x)} ${MOIS[x.getUTCMonth()]}`; };
+  const dateJour = (s) => { const x = dt(s); const j = JOURS_SEM[x.getUTCDay()]; return `${j[0].toUpperCase()}${j.slice(1)} ${jourNum(x)} ${MOIS[x.getUTCMonth()]}`; };
+  const nbJours = (depart, auj) => Math.round((dt(auj) - dt(depart)) / 864e5) + 1;
+  const jours = (n) => `${n}${NB}jour${n > 1 ? 's' : ''}`;
+  const ord = (n) => (n === 1 ? '1<sup>re</sup>' : `${n}<sup>e</sup>`);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const typo = (html) => html.replace(/>([^<]+)</g, (m, t) => `>${t.replace(/ ([?!:;»])/g, `${NB}$1`).replace(/« /g, `«${NB}`)}<`);
+  const minuscule = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+
+  /* ================= Données (exemples.md) ================= */
+  const TOUCHE = ['Estime de soi', 'Sécurité', 'Ambitions', 'Relations personnelles', 'Relations sexuelles'];
+  const DEFAUTS = ['Égoïsme', 'Malhonnêteté', 'Recherche de soi', 'Peur'];
+  const PERIODES = ['Enfance', 'Adolescence', 'Jeune adulte', 'Adulte', 'Cette année'];
+  const INTENSITES = ['Légère', 'Moyenne', 'Forte'];
+  const r = (nom, pourquoi, touche, part, periode, intensite, traitee = false) => ({ nom, pourquoi, touche, part, periode, intensite, traitee, aCompleter: false });
+
+  function donneesDeDepart() {
+    return {
+      date: '2026-12-17',
+      moment: 'soir',
+      lendemain: false,
+      verrou: false,
+      carteCrise: false,
+      pn: 'Dieu',
+      parrain: { nom: 'Michel Gagnon', prenom: 'Michel', tel: `613${NB}555-0142`, forme: 'parrain', initiales: 'MG' },
+      membres: [
+        ['Patrice Ouellette', '613 555-0187'], ['Jean-François Desrosiers-Lachapelle', '613 555-0119'],
+        ['Ginette Charbonneau', '819 555-0164'], ['Steve Larocque', '613 555-0103'], ['Amélie Sauvé', '613 555-0150'],
+        ['Robert « Bob » Thériault', '613 555-0129'], ['Karine Lalonde', '613 555-0176'],
+      ].map(([nom, tel]) => ({ nom, tel: tel.replace(' ', NB) })),
+      message: 'As-tu un moment pour parler ?',
+      crise: {
+        choisies: null,
+        question: "Dieu, qu'est-ce que tu veux que je fasse maintenant ?",
+        film: "Une bière devient douze. Je me réveille dans le camion sans savoir comment je suis rentré, et ma fille ne me rappelle plus.",
+        raisons: 'Ma fille Léa. Mes mains qui ne tremblent plus le matin. Michel qui me fait confiance.',
+      },
+      deps: [
+        { id: 'alcool', nom: 'Alcool', de: "de l'alcool", depart: '2026-07-29', historique: [{ debut: '2026-02-02', fin: '2026-07-27', jours: 176 }], repartDemain: false, nouveauDepart: false },
+        { id: 'cannabis', nom: 'Cannabis', de: 'du cannabis', depart: '2026-11-11', historique: [], repartDemain: false, nouveauDepart: false },
+      ],
+      etape: 4,
+      ouvertes: { 1: true, 2: true, 3: true, 4: true },
+      jour: { matin: false, soir: false, pause: false, cartes: {} },
+      besoin: '',
+      defautsPerso: ['Impatience'],
+      inv: {
+        ressentiments: [
+          r('Mon père (Réjean)', "Il ne venait jamais à mes matchs, il était au bar.", ['Estime de soi', 'Sécurité'], ['Égoïsme', 'Peur'], 'Enfance', 'Forte', true),
+          r('Ma sœur Isabelle', "Elle a dit à toute la famille que j'étais alcoolique, à Pâques.", ['Estime de soi', 'Relations personnelles'], ['Malhonnêteté', 'Recherche de soi'], 'Adulte', 'Moyenne', true),
+          r('Sophie (mon ex)', 'Elle est partie avec la maison et le chien.', ['Sécurité', 'Relations sexuelles', 'Ambitions'], ['Égoïsme', 'Malhonnêteté'], 'Adulte', 'Forte', true),
+          r('Le contremaître Dubé', "Il m'a enlevé le chantier de l'hôpital devant tout le monde.", ['Ambitions', 'Estime de soi'], ['Recherche de soi'], 'Cette année', 'Moyenne'),
+          r('Le syndic de la copropriété des Jardins-du-Parc', `Une amende pour le bruit du camion à 5${NB}h.`, ['Sécurité'], ['Égoïsme'], 'Cette année', 'Légère'),
+          r('Mon beau-frère Dany', 'Il rit de moi parce que je bois du Pepsi.', ['Estime de soi'], ['Peur'], 'Cette année', 'Légère'),
+          r("L'Agence du revenu du Canada", 'La vérification de 2023.', ['Sécurité', 'Ambitions'], ['Malhonnêteté'], 'Adulte', 'Moyenne'),
+          r('Le coach Gauthier', 'Il a mis Léa sur le banc tout le tournoi.', ['Relations personnelles'], ['Recherche de soi'], 'Cette année', 'Légère'),
+          r('Ma mère', 'Elle défendait toujours mon père.', ['Sécurité', 'Estime de soi'], ['Peur'], 'Enfance', 'Forte'),
+          r('Le juge Tremblay', 'Le permis suspendu un an.', ['Ambitions', 'Sécurité'], ['Égoïsme', 'Malhonnêteté'], 'Adulte', 'Forte'),
+          r('Mon ancien associé Luc Bisson', "Il a gardé les clients quand on s'est séparés.", ['Ambitions', 'Sécurité'], ['Égoïsme'], 'Adulte', 'Moyenne'),
+          r("Le voisin d'en haut", 'Il frappe au plafond quand je rentre tard.', ['Estime de soi'], ['Recherche de soi'], 'Cette année', 'Légère'),
+          r('La banque Laurentienne', 'Le refus du prêt pour le camion.', ['Ambitions'], ['Peur'], 'Cette année', 'Légère'),
+          { nom: 'Moi-même à 20 ans', pourquoi: "Tout ce que j'ai gâché.", touche: [], part: [], periode: null, intensite: null, traitee: false, aCompleter: true },
+        ],
+        peurs: [
+          { texte: 'Finir seul comme mon père', part: ['Peur', 'Recherche de soi'], periode: 'Adulte', intensite: 'Forte' },
+          { texte: 'Que Léa ne me parle plus', part: ['Égoïsme', 'Peur'], periode: 'Cette année', intensite: 'Forte' },
+          { texte: 'Perdre ma licence de maître électricien', part: ['Malhonnêteté'], periode: 'Cette année', intensite: 'Moyenne' },
+          { texte: 'Retourner à la clinique de désintox', part: ['Peur'], periode: 'Cette année', intensite: 'Moyenne' },
+        ],
+        torts: [
+          { nom: 'Sophie', texte: "J'ai vidé le compte joint pour le bar", part: [], periode: 'Adulte', intensite: 'Forte' },
+          { nom: 'Léa (ma fille)', texte: "Je ne suis pas allé à son spectacle de fin d'année", part: [], periode: 'Cette année', intensite: 'Forte' },
+        ],
+        relations: [],
+      },
+      derniere: { ressentiments: '2026-12-16', peurs: '2026-12-13', torts: '2026-12-08', relations: null },
+      notes: [
+        { id: 1, etape: 4, date: '2026-12-09', texte: 'Lui demander si je mets Sophie dans les ressentiments ou dans les relations', aborder: true },
+        { id: 2, etape: 4, date: '2026-12-12', texte: 'Michel dit : chercher ma part, pas la leur', aborder: false },
+        { id: 3, etape: 4, date: '2026-12-15', texte: 'Finir les peurs avant Noël ?', aborder: true },
+        { id: 4, etape: 3, date: '2026-09-02', texte: 'Prière dite avec Michel au stationnement après la réunion', aborder: false },
+      ],
+      fil: [
+        { date: '2026-12-10', texte: 'Cannabis, 30 jours' },
+        { date: '2026-11-11', texte: 'Cannabis, 1 jour' },
+        { date: '2026-11-11', texte: 'Date de départ : cannabis' },
+        { date: '2026-10-26', texte: 'Alcool, 90 jours' },
+        { date: '2026-10-24', texte: `${ord(4)} étape en cours` },
+        { date: '2026-09-26', texte: 'Alcool, 60 jours' },
+        { date: '2026-09-02', texte: `Prière de la ${ord(3)} étape, dite avec Michel` },
+        { date: '2026-08-27', texte: 'Alcool, 30 jours' },
+        { date: '2026-07-29', texte: 'Alcool, 1 jour' },
+        { date: '2026-07-29', texte: "Date de départ : alcool" },
+      ],
+      gratitudes: [
+        { date: '2026-12-16', items: ['Le café avec Michel', "Léa m'a texté", 'Le camion a démarré à -25'] },
+        { date: '2026-12-15', items: ['La réunion de jeudi', 'Une journée sans chicane au chantier', 'Dormir huit heures'] },
+        { date: '2026-12-14', items: ['Le souper chez ma mère', "Patrice m'a appelé", 'Il a neigé'] },
+      ],
+      resumeCeMois: false,
+      relecture: ['', '', ''],
+      attente: [],
+      nomsAjoutes: [],
+      ui: { toast: null, origine: null, criseRetour: '#aujourdhui', sysRetour: '#aujourdhui', ordre: 'saisie', section: 'ressentiments' },
+    };
+  }
+  let S = donneesDeDepart();
+
+  const PENSEE = "Aujourd'hui seulement, je n'ai pas à tout régler. Je n'ai qu'à faire la prochaine bonne chose.";
+  const NOMS_ETAPES = {
+    1: 'Admettre que je ne contrôle pas', 2: 'En venir à croire', 3: 'Confier ma volonté', 4: "L'inventaire", 5: 'Tout partager',
+    6: 'Être entièrement disposé', 7: 'Demander humblement', 8: 'La liste des réparations', 9: 'Faire amende honorable',
+    10: "L'inventaire de chaque jour", 11: 'Prière et méditation', 12: 'Transmettre le message',
+  };
+  const PRATIQUER = { 1: 'etape-1-pratiquer', 2: 'etape-2-pratiquer', 3: 'etape-3-pratiquer', 4: 'inventaire', 5: 'relecture' };
+  const decouvrirTextes = (n) => ({
+    4: [
+      "Je fais, par écrit, l'inventaire honnête de ma vie, sans me ménager et sans m'accabler.",
+      "Le Gros Livre fait cet inventaire en colonnes, comme un commerçant qui compte son stock : voir ce qui est là, sans juger.",
+      "On commence par les ressentiments : envers qui, pourquoi, et ce que ça touche en soi.",
+      'Viennent ensuite les peurs, puis la conduite dans les relations, sexuelles comprises.',
+      "À chaque ligne, on cherche sa part. Pas pour se condamner : pour voir ce qu'on peut changer.",
+    ],
+    5: [
+      `Je partage tout mon inventaire avec ${S.pn}, avec moi-même et avec une autre personne, sans rien garder.`,
+      `Le Gros Livre le dit : ce qu'on garde pour soi continue de peser. Ce qu'on a écrit à la ${ord(4)} étape, on le dit maintenant à voix haute.`,
+      "On choisit bien cette personne : quelqu'un qui garde le secret et qui comprend la démarche. Souvent, c'est le parrain.",
+      "On dit tout, même ce qui fait le plus honte. C'est souvent ce qu'on voulait taire qui libère le plus.",
+      `Après, une heure au calme : on relit ce qu'on a fait, on vérifie que rien n'a été oublié, et on remercie ${S.pn}.`,
+    ],
+  }[n]);
+
+  const SECTIONS = {
+    ressentiments: { titre: 'Ressentiments', un: 'Nouveau ressentiment', ajouter: 'Ajouter un ressentiment', qs: ['nom', 'pourquoi', 'touche', 'part', 'periode', 'intensite'], ordres: true },
+    peurs: { titre: 'Peurs', un: 'Nouvelle peur', ajouter: 'Ajouter une peur', qs: ['peur', 'peurPourquoi', 'part', 'periode', 'intensite'], ordres: false },
+    torts: { titre: 'Torts causés', un: 'Nouveau tort causé', ajouter: 'Ajouter un tort causé', qs: ['nom', 'fait', 'part', 'periode', 'intensite'], ordres: true },
+    relations: { titre: 'Relations', un: 'Nouvelle entrée de relations', ajouter: 'Ajouter une entrée', qs: ['nom', 'part', 'jalousie', 'faute', 'place', 'periode', 'intensite'], ordres: true, vide: 'Ta conduite dans les relations, sexuelles comprises : envers qui, ta part, ce que tu aurais dû faire à la place.' },
+  };
+  const Q = {
+    nom: { type: 'nom', titre: 'Envers qui ?', aide: 'Une personne, un groupe ou une institution. Si le nom est déjà dans ton inventaire, choisis-le : les entrées seront reliées.', champ: 'nom' },
+    pourquoi: { type: 'texte', titre: 'Pourquoi ?', aide: "Ce qui s'est passé, en quelques mots.", champ: 'pourquoi' },
+    touche: { type: 'multi', titre: 'Ce que ça touche', aide: "Choisis tout ce qui s'applique.", champ: 'touche', options: () => TOUCHE },
+    part: { type: 'multi', titre: 'Ma part', aide: "Ta part n'est pas une faute à expier : c'est ce que tu peux changer.", champ: 'part', options: () => [...DEFAUTS, ...S.defautsPerso], ajout: true },
+    periode: { type: 'unique', titre: 'Période de vie', aide: "Quand c'est arrivé.", champ: 'periode', options: () => PERIODES },
+    intensite: { type: 'unique', titre: 'Intensité', aide: "Quand tu y penses aujourd'hui.", champ: 'intensite', options: () => INTENSITES },
+    peur: { type: 'texte', titre: 'Ma peur', aide: 'En quelques mots.', champ: 'texte' },
+    peurPourquoi: { type: 'texte', titre: "Pourquoi je l'ai ?", aide: 'Ce qui la nourrit.', champ: 'pourquoi' },
+    fait: { type: 'texte', titre: "Qu'ai-je fait ?", aide: 'Les faits, en quelques mots.', champ: 'texte' },
+    jalousie: { type: 'texte', titre: "Ai-je suscité de la jalousie, du soupçon ou de l'amertume ?", aide: 'En quelques mots.', champ: 'jalousie' },
+    faute: { type: 'texte', titre: 'Où étais-je en faute ?', aide: 'En quelques mots.', champ: 'faute' },
+    place: { type: 'texte', titre: "Qu'aurais-je dû faire à la place ?", aide: 'En quelques mots.', champ: 'place' },
+  };
+
+  const ACTIONS_CRISE = {
+    contact: { libelle: 'Appeler ou écrire', sous: "Michel d'abord, puis tes membres", mot: () => S.parrain.prenom, ico: I.tel },
+    ligne: { libelle: "Ligne d'aide", sous: `ConnexOntario, 24${NB}h sur 24`, mot: () => "Ligne d'aide", ico: I.casque },
+    respirer: { libelle: 'Respirer', sous: 'Une minute, au rythme de la forme', mot: () => 'Respirer', ico: I.vent },
+    question: { libelle: 'Ma question de crise', sous: 'Celle que tu t\'es écrite', mot: () => 'Ma question', ico: I.question },
+    halt: { libelle: 'HALT', sous: 'Faim, colère, solitude, fatigue', mot: () => 'HALT', ico: I.h },
+    priere: { libelle: 'Prière de la sérénité', sous: 'En grand, avec la voix', mot: () => 'Sérénité', ico: I.lumiere },
+    ecrit: { libelle: 'Ce que je me suis écrit', sous: 'Le film, tes raisons', mot: () => 'Mes mots', ico: I.plume },
+    eclair: { libelle: 'Bilan éclair', sous: 'Deux questions', mot: () => 'Bilan éclair', ico: I.eclair },
+    minuterie: { libelle: "Minuterie d'envie", sous: '5, 10 ou 20 minutes', mot: () => 'Minuterie', ico: I.sablier },
+  };
+  const CRISE_DEFAUT = ['contact', 'respirer', 'minuterie'];
+
+  /* ================= Petits composants ================= */
+  const btnCrise = () => `<button type="button" class="btn-crise" data-a="crise" aria-label="Besoin d'aide maintenant">${ICO_CRISE}</button>`;
+  const lienRetour = (href, label = 'Retour') => `<a class="btn-rond" href="${href}" aria-label="${label}">${I.retour}</a>`;
+  const btnRetour = (a, label = 'Retour') => `<button type="button" class="btn-rond" data-a="${a}" aria-label="${label}">${I.retour}</button>`;
+  const btnFermer = (a, label = 'Fermer') => `<button type="button" class="btn-rond" data-a="${a}" aria-label="${label}">${I.fermer}</button>`;
+  const barre = (gauche, titre = '') => `<header class="barre">${gauche || ''}<div class="barre__titre">${titre}</div>${btnCrise()}</header>`;
+  const barrePage = (titre) => `<header class="barre"><h1 class="barre__page">${titre}</h1>${btnCrise()}</header>`;
+  const ecouter = () => `<button type="button" class="ecouter" data-a="ecouter" aria-pressed="false">${I.hautParleur}<span class="ecouter__mot">Écouter</span><span class="ondes" aria-hidden="true"><i></i><i></i><i></i></span></button>`;
+  const secondaires = (...bs) => `<div class="secondaires">${bs.join('')}</div>`;
+  const btnTexte = (libelle, a, data = '') => `<button type="button" class="btn btn--texte" data-a="${a}" ${data}>${libelle}</button>`;
+
+  function bandeau() {
+    const t = S.ui.toast;
+    if (!t || t.pour !== `#${courant.nom}`) return '';
+    return `<div class="bandeau" role="status"><span class="bandeau__ico">${I.check}</span><span>${t.texte}</span></div>`;
+  }
+  function rangee({ titre, sous, a, href, data = '', ico, classe = '' }) {
+    const corps = `${ico ? `<span class="rangee__ico">${ico}</span>` : ''}<span class="rangee__corps"><span class="rangee__titre">${titre}</span>${sous ? `<span class="rangee__sous">${sous}</span>` : ''}</span><span class="rangee__fleche">${I.fleche}</span>`;
+    return href
+      ? `<a class="rangee ${classe}" href="${href}">${corps}</a>`
+      : `<button type="button" class="rangee ${classe}" data-a="${a}" ${data}>${corps}</button>`;
+  }
+  const liste = (items) => `<ul class="rangees">${items.filter(Boolean).map((i) => `<li>${i}</li>`).join('')}</ul>`;
+  function onglets(actif) {
+    const o = [['aujourdhui', "Aujourd'hui", I.soleil], ['etapes', 'Étapes', I.marches], ['moi', 'Moi', I.personne]];
+    return `<nav class="onglets" aria-label="Onglets">${o.map(([k, l, ico]) => `<a href="#${k}"${k === actif ? ' aria-current="page"' : ''}><span class="onglets__ico" aria-hidden="true">${ico}</span>${l}</a>`).join('')}</nav>`;
+  }
+  const ecran = (contenu, { onglet, nuit, classe = '' } = {}) => `<main class="ecran${onglet ? ' ecran--onglets' : ''}${nuit ? ' ecran--nuit' : ''} ${classe}">${contenu}</main>${onglet ? onglets(onglet) : ''}`;
+  const modes = (n, actif) => `<div class="modes" role="tablist" aria-label="Mode de l'étape"><a role="tab" href="#etape-${n}-decouvrir" aria-selected="${actif === 'decouvrir'}">Découvrir</a><a role="tab" href="#${PRATIQUER[n]}" aria-selected="${actif === 'pratiquer'}">Pratiquer</a></div>`;
+
+  /* ================= Calculs ================= */
+  const dep = (id) => S.deps.find((d) => d.id === id) || S.deps[0];
+  const joursDe = (d) => nbJours(d.depart, S.date);
+  function dureeDe(d) {
+    const n = joursDe(d);
+    if (n < 30) return '';
+    const t = { alcool: ['4 mois et 18 jours', '4 mois et 19 jours'], cannabis: ['1 mois et 6 jours', '1 mois et 7 jours'] }[d.id];
+    return t ? t[S.lendemain ? 1 : 0].replace(/(\d) /g, `$1${NB}`) : '';
+  }
+  function jalonDe(d) {
+    const n = joursDe(d);
+    if (n === 1) return `${d.nom}, premier jour aujourd'hui.`;
+    if ([30, 60, 90].includes(n)) return `${d.nom}, ${n} jours aujourd'hui.`;
+    return '';
+  }
+  function repere(s, sep = ' · ') {
+    const l = S.inv[s];
+    if (!l.length) return "Aucune entrée pour l'instant";
+    const t = l.filter((e) => e.traitee).length;
+    return `${l.length}${NB}entrée${l.length > 1 ? 's' : ''} · ${t ? `${t}${NB}traitée${t > 1 ? 's' : ''}` : 'aucune traitée'}${sep}${sep === ' · ' ? 'dernière' : 'Dernière'} le ${dateCourte(S.derniere[s]).replace(' ', NB)}`;
+  }
+  function tousLesNoms() {
+    const n = [];
+    ['ressentiments', 'torts', 'relations'].forEach((s) => S.inv[s].forEach((e) => e.nom && n.push(e.nom)));
+    S.nomsAjoutes.forEach((x) => n.push(x));
+    const vus = new Set();
+    return n.filter((x) => { const k = norm(x); if (vus.has(k)) return false; vus.add(k); return true; });
+  }
+  const compteNom = (nom) => ['ressentiments', 'torts', 'relations'].reduce((t, s) => t + S.inv[s].filter((e) => norm(e.nom) === norm(nom)).length, 0);
+  const notesAborder = () => S.notes.filter((n) => n.aborder).sort((a, b) => (b.date.localeCompare(a.date)) || b.id - a.id);
+
+  /* ================= Aujourd'hui ================= */
+  function carteDuMoment() {
+    const vu = (k) => S.jour.cartes[k];
+    let c = null;
+    if (S.carteCrise && !vu('reglage-crise')) {
+      c = { cle: 'reglage-crise', kicker: 'Réglage · 1 minute', titre: 'Tes trois gestes pour les moments durs', texte: "Choisis ce que le bouton en haut à droite t'offrira quand ça va mal.", action: 'Choisir', a: 'reglage-crise' };
+    } else if (S.moment === 'matin' && !S.jour.matin && !vu('matin')) {
+      c = { cle: 'matin', kicker: `Bilan du matin · 2${NB}minutes`, titre: 'Commence ta journée, une question à la fois.', texte: 'Ce dont tu as besoin, ta demande, puis la pensée du jour.', action: 'Commencer', a: 'commencer-matin' };
+    } else if (S.moment === 'soir' && !S.jour.soir && !vu('soir')) {
+      c = { cle: 'soir', kicker: `Bilan du soir · 3${NB}minutes`, titre: 'Repasse ta journée, une question à la fois.', texte: 'Trois gratitudes, puis où tu en es ce soir.', action: 'Commencer', a: 'commencer-soir' };
+    } else if (S.moment === 'journee' && !S.jour.pause && !vu('pause')) {
+      c = { cle: 'pause', kicker: `Pause · 2${NB}minutes`, titre: 'Une pause au milieu de la journée.', texte: 'Quatre gestes simples, un à la fois.', action: 'Commencer', a: 'go', data: 'data-to="#pause"' };
+    } else if (!vu('etape')) {
+      c = S.etape === 5
+        ? { cle: 'etape', kicker: `${ord(5)} étape · quelques minutes`, titre: 'Prépare ta 5<sup>e</sup> étape.', texte: 'La relecture, en trois questions, une à la fois.', action: 'Commencer', a: 'go', data: 'data-to="#relecture"' }
+        : { cle: 'etape', kicker: `${ord(4)} étape · quelques minutes par entrée`, titre: 'Une entrée de ton inventaire.', texte: 'Tu reprends où tu en étais, une question à la fois.', action: "Continuer l'inventaire", a: 'go', data: 'data-to="#inventaire"' };
+    } else if (!vu('pensee')) {
+      c = { cle: 'pensee', pensee: true };
+    }
+    if (!c) return `<div class="encart"><p class="encart__titre">Rien d'autre pour l'instant.</p><p class="aide">Le bouton d'aide reste en haut à droite, sur chaque écran.</p></div>`;
+    const remettre = `<div class="duo"><button type="button" class="btn btn--sur-corail" data-a="carte-plus-tard" data-cle="${c.cle}">Plus tard</button><button type="button" class="btn btn--sur-corail" data-a="carte-passer" data-cle="${c.cle}">Passer</button></div>`;
+    if (c.pensee) {
+      return `<article class="carte carte--pensee" aria-labelledby="carte-titre"><p class="carte__kicker">Pensée du jour</p><h2 class="carte__titre" id="carte-titre">${PENSEE}</h2>${ecouter()}${remettre}</article>`;
+    }
+    return `<article class="carte" aria-labelledby="carte-titre"><p class="carte__kicker">${c.kicker}</p><h2 class="carte__titre" id="carte-titre">${c.titre}</h2><p class="carte__texte">${c.texte}</p><button type="button" class="btn btn--principal" data-a="${c.a}" ${c.data || ''}>${c.action}</button>${remettre}</article>`;
+  }
+
+  function rAujourdhui() {
+    const deps = S.deps.filter((d) => !d.masque).slice(0, 3);
+    const items = deps.map((d) => `<span class="compteurs__item">${d.nom}, <strong>${jours(joursDe(d))}</strong></span>`).join(' · ');
+    const jalon = deps.map(jalonDe).filter(Boolean).join(' ');
+    return ecran(`
+      <header class="barre"><p class="compteurs">${items}</p>${btnCrise()}</header>
+      ${jalon ? `<p class="jalon">${jalon}</p>` : ''}
+      ${bandeau() ? `<h1 class="sr-only">Aujourd'hui</h1>${bandeau()}` : `<div class="salut"><p class="salut__date">${dateJour(S.date)}</p><h1 class="salut__mot">${S.moment === 'soir' ? 'Bonsoir' : 'Bonjour'}</h1></div>`}
+      <button type="button" class="appel" data-a="appeler-parrain"><span class="appel__ico" aria-hidden="true">${I.tel}</span><span class="appel__txt"><span class="appel__nom">Appeler ${S.parrain.prenom}</span><span class="appel__role">Ton ${S.parrain.forme}</span></span></button>
+      ${carteDuMoment()}
+      ${rangee({ titre: 'Bilan éclair', sous: '<span class="nowrap">Un défaut s\'est montré ?</span> <span class="nowrap">Un tort à réparer ?</span>', a: 'go', data: 'data-to="#bilan-eclair"' })}
+    `, { onglet: 'aujourdhui', classe: 'ecran--aujourdhui' });
+  }
+
+  /* ================= Bilan du matin ================= */
+  const nbMatin = () => 3;
+  function rMatinBesoin() {
+    return ecran(`${barre(btnFermer('fermer-flux'), 'Bilan du matin')}
+      <section class="question">
+        <p class="kicker">1 sur ${nbMatin()}</p>
+        <h1 class="titre-q"><label for="champ">De quoi as-tu besoin aujourd'hui ?</label></h1>
+        <textarea class="champ" id="champ" rows="3">${esc(S.besoin)}</textarea>
+        <button type="button" class="btn btn--principal" data-a="matin-continuer">Continuer</button>
+        ${secondaires(btnTexte('Plus tard', 'flux-plus-tard', 'data-cle="matin"'), btnTexte('Passer', 'go', 'data-to="#matin-demande"'))}
+      </section>`);
+  }
+  function rMatinDemande() {
+    const etat = S.ui.appui || '';
+    return ecran(`${barre(btnFermer('fermer-flux'), 'Bilan du matin')}
+      <section class="question">
+        <p class="kicker">2 sur ${nbMatin()}</p>
+        <h1 class="titre-q">La demande du matin</h1>
+        <div class="carte"><p class="texte-lu">${S.pn}, pour aujourd'hui seulement, garde-moi abstinent. Montre-moi ce que tu attends de moi et donne-moi ce qu'il faut pour le faire.</p>${ecouter()}</div>
+        <p class="aide">C'est une demande, pas une promesse. Garde le doigt appuyé une seconde sur le bouton.</p>
+        <button type="button" class="btn btn--principal appui ${etat}" data-hold="matin-demande-ok" aria-describedby="astuce"><span class="appui__rempli" aria-hidden="true"></span>Je le demande</button>
+        <p class="astuce" id="astuce" aria-live="polite">${etat === 'partiel' ? 'Encore un instant…' : ''}</p>
+        ${secondaires(btnTexte('Plus tard', 'flux-plus-tard', 'data-cle="matin"'), btnTexte('Passer', 'go', 'data-to="#matin-pensee"'))}
+      </section>`);
+  }
+  function rMatinPensee() {
+    return ecran(`${barre(btnFermer('fermer-flux'), 'Bilan du matin')}
+      <section class="question">
+        <p class="kicker">3 sur ${nbMatin()}</p>
+        <h1 class="titre-q">Pensée du jour</h1>
+        <div class="carte"><p class="texte-lu">${PENSEE}</p>${ecouter()}</div>
+        <button type="button" class="btn btn--principal" data-a="matin-terminer">Terminer</button>
+      </section>`);
+  }
+
+  /* ================= Bilan du soir (forme courte) ================= */
+  const nbSoir = () => 2 + S.deps.length;
+  function rSoirGratitudes() {
+    const g = (S.ui.soir && S.ui.soir.grat) || ['', '', ''];
+    const libs = ['Première gratitude', 'Deuxième gratitude', 'Troisième gratitude'];
+    return ecran(`${barre(btnFermer('fermer-flux'), 'Bilan du soir')}
+      <section class="question">
+        <p class="kicker">1 sur ${nbSoir()}</p>
+        <h1 class="titre-q" id="q-titre">Pour quoi es-tu reconnaissant ce soir ?</h1>
+        <p class="aide">Trois choses, petites ou grandes. Une seule, c'est bien aussi.</p>
+        <div class="champs" role="group" aria-labelledby="q-titre">
+          ${libs.map((l, i) => `<div class="champ-bloc"><label class="champ-libelle" for="grat-${i}">${l}</label><input class="champ" id="grat-${i}" type="text" autocomplete="off" value="${esc(g[i])}"></div>`).join('')}
+        </div>
+        <button type="button" class="btn btn--principal" data-a="soir-continuer">Continuer</button>
+        ${secondaires(btnTexte('Plus tard', 'flux-plus-tard', 'data-cle="soir"'), btnTexte('Passer', 'soir-passer-grat'))}
+      </section>`);
+  }
+  function rSoirAbstinence() {
+    const i = (S.ui.soir && S.ui.soir.dep) || 0;
+    const d = S.deps[i];
+    return ecran(`${barre(btnFermer('fermer-flux'), 'Bilan du soir')}
+      <section class="question">
+        <p class="kicker">${i + 2} sur ${nbSoir()} · ${d.nom}</p>
+        <h1 class="titre-q">As-tu été abstinent ${d.de} aujourd'hui ?</h1>
+        <p class="aide">Réponds simplement. Il n'y a pas de mauvaise réponse.</p>
+        <div class="oui-non"><button type="button" class="btn btn--second" data-a="abst" data-v="oui">Oui</button><button type="button" class="btn btn--second" data-a="abst" data-v="non">Non</button></div>
+        ${secondaires(btnTexte('Plus tard', 'flux-plus-tard', 'data-cle="soir"'), btnTexte('Passer', 'abst', 'data-v="passer"'))}
+      </section>`);
+  }
+  function rSoirApresNon() {
+    const d = dep((S.ui.soir && S.ui.soir.non) || 'cannabis');
+    const n = joursDe(d);
+    return ecran(`${barre(btnFermer('fermer-flux'), 'Bilan du soir')}
+      <section class="question">
+        <p class="kicker">${d.nom}</p>
+        <h1 class="titre-q">Merci de l'avoir dit.</h1>
+        <div class="encart"><p class="texte-lu">Rien n'est perdu. Ton compteur ${d.de} repartira demain, et tes ${jours(n)} restent dans ton historique. Tes étapes, ton inventaire et tes notes restent tels quels.</p>${ecouter()}</div>
+        <p class="aide">Ce soir, en parler à ${S.parrain.prenom} peut aider.</p>
+        <button type="button" class="btn btn--principal" data-a="appeler-parrain">${I.tel}Appeler ${S.parrain.prenom}</button>
+        <button type="button" class="btn btn--second" data-a="soir-suite">Continuer</button>
+      </section>`);
+  }
+  function rSoirMerci() {
+    return ecran(`${barre(btnFermer('fermer-flux'), 'Bilan du soir')}
+      <section class="question">
+        <p class="kicker">${nbSoir()} sur ${nbSoir()}</p>
+        <h1 class="titre-q">Merci du soir</h1>
+        <div class="carte"><p class="texte-lu">${S.pn}, merci pour cette journée. Merci pour ce qui a été bon, et pour ce que j'ai appris de ce qui ne l'a pas été. Je te confie la nuit et demain.</p>${ecouter()}</div>
+        <button type="button" class="btn btn--principal" data-a="soir-terminer">Terminer</button>
+      </section>`);
+  }
+
+  /* ================= Bilan éclair et réparation ================= */
+  function champNom(id = 'champ-nom', valeur = '') {
+    return `<input class="champ" id="${id}" type="text" autocomplete="off" autocapitalize="sentences" value="${esc(valeur)}" aria-describedby="${id}-aide">
+      <div class="propositions" id="propositions" aria-label="Noms déjà dans ton inventaire"></div>`;
+  }
+  function rBilanEclair() {
+    const q = (S.ui.eclair && S.ui.eclair.q) || 0;
+    const tete = barre(btnFermer('fermer-flux'), 'Bilan éclair');
+    if (q === 2) {
+      return ecran(`${tete}<section class="question">
+        <p class="kicker">Un tort à réparer</p>
+        <h1 class="titre-q"><label for="champ-nom">Envers qui ?</label></h1>
+        <p class="aide" id="champ-nom-aide">Si le nom est déjà dans ton inventaire, choisis-le.</p>
+        ${champNom()}
+        <button type="button" class="btn btn--principal" data-a="eclair-nom">Continuer</button>
+        <p class="astuce" id="astuce" aria-live="polite"></p>
+        ${secondaires(btnTexte('Plus tard', 'fermer-flux'), btnTexte('Passer', 'eclair-fin'))}
+      </section>`);
+    }
+    const t = q === 0
+      ? { k: '1 sur 2', h: "Un défaut s'est-il montré ?", a: "L'égoïsme, la malhonnêteté, la recherche de soi ou la peur, à l'instant ou plus tôt aujourd'hui." }
+      : { k: '2 sur 2', h: 'Y a-t-il un tort à réparer ?', a: "Un geste ou une parole envers quelqu'un, aujourd'hui." };
+    return ecran(`${tete}<section class="question">
+      ${bandeau()}
+      <p class="kicker">${t.k}</p>
+      <h1 class="titre-q">${t.h}</h1>
+      <p class="aide">${t.a}</p>
+      <div class="oui-non"><button type="button" class="btn btn--second" data-a="eclair" data-v="oui">Oui</button><button type="button" class="btn btn--second" data-a="eclair" data-v="non">Non</button></div>
+      ${secondaires(btnTexte('Plus tard', 'fermer-flux'), btnTexte('Passer', 'eclair', 'data-v="passer"'))}
+    </section>`);
+  }
+  function rDemande7() {
+    return ecran(`${barre(btnFermer('fermer-flux'), 'Bilan éclair')}
+      <section class="question">
+        <p class="kicker">Demande de la ${ord(7)} étape</p>
+        <h1 class="titre-q">Remets ce défaut.</h1>
+        <div class="carte"><p class="texte-lu">${S.pn}, ce défaut s'est montré aujourd'hui. Je te le remets. Enlève-le, s'il te plaît, et aide-moi à faire autrement la prochaine fois.</p>${ecouter()}</div>
+        <button type="button" class="btn btn--principal" data-a="demande-continuer">Continuer</button>
+      </section>`);
+  }
+  function rNuisance() {
+    const nom = (S.ui.reparation && S.ui.reparation.nom) || 'Le contremaître Dubé';
+    return ecran(`${barre(btnFermer('fermer-flux'), 'Réparation')}
+      <section class="question">
+        <p class="kicker">${esc(nom)}</p>
+        <h1 class="titre-q">Est-ce que ça pourrait nuire ?</h1>
+        <p class="aide">À cette personne ou à d'autres, si tu fais cette réparation.</p>
+        <div class="choix-liste">
+          <button type="button" class="btn btn--second choix-gros" data-a="nuisance" data-v="non">Non</button>
+          <button type="button" class="btn btn--second choix-gros" data-a="nuisance" data-v="oui">Oui</button>
+          <button type="button" class="btn btn--second choix-gros" data-a="nuisance" data-v="nsp">Je ne sais pas</button>
+        </div>
+        ${secondaires(btnTexte('Plus tard', 'fermer-flux'))}
+      </section>`);
+  }
+  function rReparationAttente() {
+    const nom = (S.ui.reparation && S.ui.reparation.nom) || 'Le contremaître Dubé';
+    return ecran(`${barre(btnFermer('fermer-flux'), 'Réparation')}
+      <section class="question">
+        <p class="kicker">${esc(nom)}</p>
+        <h1 class="titre-q">Parles-en d'abord à ${S.parrain.prenom}.</h1>
+        <div class="encart encart--alerte" role="note"><p class="encart__titre">Cette réparation attend votre échange.</p><p class="aide">Le plan s'ouvrira quand tu en auras parlé avec ${S.parrain.prenom}. D'ici là, rien n'est demandé.</p></div>
+        <button type="button" class="btn btn--principal" data-a="appeler-parrain">${I.tel}L'appeler</button>
+        <button type="button" class="btn btn--second" data-a="attente-fait">C'est fait</button>
+        ${secondaires(btnTexte('Plus tard', 'attente-plus-tard'))}
+      </section>`);
+  }
+
+  /* ================= Étapes ================= */
+  function rEtapes() {
+    const n = S.etape;
+    return ecran(`${barrePage('Étapes')}
+      ${bandeau()}
+      <button type="button" class="vedette" data-a="ouvrir-etape" data-n="${n}">${ARCHE()}
+        <span class="vedette__kicker">Ton étape en cours</span>
+        <span class="vedette__titre">${ord(n)} étape</span>
+        <span class="vedette__bas"><span class="vedette__sous">${NOMS_ETAPES[n]}</span><span class="rangee__fleche">${I.fleche}</span></span>
+      </button>
+      <h2 class="titre-groupe">Les 12 étapes</h2>
+      ${liste(Array.from({ length: 12 }, (_, i) => i + 1).map((k) => rangee({ titre: `${ord(k)} étape`, sous: NOMS_ETAPES[k], a: 'ouvrir-etape', data: `data-n="${k}"`, classe: 'rangee--basse' })))}
+      <h2 class="titre-groupe">Chaque jour</h2>
+      ${liste([rangee({ titre: 'Le quotidien', sous: 'Les étapes 10 à 12, chaque jour', a: 'ouvrir-etape', data: 'data-n="q"', classe: 'rangee--basse' })])}
+    `, { onglet: 'etapes' });
+  }
+  function rDecouvrir(n) {
+    const pages = decouvrirTextes(n);
+    const i = Math.min((S.ui.dec && S.ui.dec[n]) || 0, pages.length - 1);
+    const courante = S.etape === n;
+    const dernier = i === pages.length - 1;
+    let actions;
+    if (dernier) {
+      actions = courante
+        ? `<button type="button" class="btn btn--principal" data-a="go" data-to="#${PRATIQUER[n]}">Pratiquer cette étape</button>`
+        : `<button type="button" class="btn btn--principal" data-a="travailler" data-n="${n}">Travailler cette étape</button>`;
+    } else {
+      actions = `<button type="button" class="btn btn--principal" data-a="dec-page" data-n="${n}" data-d="1">Suivant</button>${courante ? '' : `<button type="button" class="btn btn--second" data-a="travailler" data-n="${n}">Travailler cette étape</button>`}`;
+    }
+    return ecran(`${barre(btnFermer('fermer-etape'), `${ord(n)} étape`)}
+      ${modes(n, 'decouvrir')}
+      <section class="contenu">
+        <h1 class="sr-only">${ord(n)} étape, Découvrir</h1>
+        <p class="kicker num" aria-live="polite">${i + 1} sur ${pages.length}</p>
+        <div class="page-decouvrir${i === 0 ? ' page-decouvrir--texte' : ''}">${i === 0 ? ARCHE() : ARCHE('#FFD6C8')}
+          ${i === 0 ? '<p class="carte__kicker">Le texte de l\'étape, avec nos mots</p>' : ''}
+          <p class="page-decouvrir__texte">${pages[i]}</p>
+        </div>
+        ${ecouter()}
+        ${actions}
+        ${i > 0 ? secondaires(btnTexte('Précédent', 'dec-page', `data-n="${n}" data-d="-1"`)) : ''}
+      </section>`);
+  }
+  function aussiEtape(n, avant = []) {
+    const notes = S.notes.filter((x) => x.etape === n);
+    const ab = notes.filter((x) => x.aborder).length;
+    return [
+      S.etape !== n ? rangee({ titre: 'Travailler cette étape', sous: `Ton étape en cours est la ${ord(S.etape)}`, a: 'travailler', data: `data-n="${n}"` }) : '',
+      ...avant,
+      rangee({ titre: 'Notes de parrainage', sous: notes.length ? `${notes.length}${NB}note${notes.length > 1 ? 's' : ''}${ab ? ` · ${ab}${NB}à aborder` : ''}` : 'Aucune note pour l\'instant', a: 'ouvrir-notes', data: `data-n="${n}"` }),
+      rangee({ titre: 'Lire le texte officiel', sous: 'Sur le site des AA', a: 'navigateur', data: 'data-url="aa.org/fr/the-twelve-steps" data-titre="Les Douze Étapes"' }),
+      rangee({ titre: 'Mon texte', sous: 'Le texte de ton propre livre', href: '#mon-texte' }),
+    ];
+  }
+  function rInventaire() {
+    return ecran(`${barre(btnFermer('fermer-etape'), `${ord(4)} étape`)}
+      ${bandeau()}
+      ${modes(4, 'pratiquer')}
+      <div class="entete"><h1 class="titre-q">L'inventaire</h1><p class="aide">Quelques minutes par entrée, une question à la fois. Rien ne presse.</p></div>
+      ${liste(Object.keys(SECTIONS).map((s) => rangee({ titre: SECTIONS[s].titre, sous: repere(s, '<br>'), a: 'ouvrir-section', data: `data-s="${s}"` })))}
+      <h2 class="titre-groupe">Aussi dans cette étape</h2>
+      ${liste(aussiEtape(4, [rangee({ titre: 'Ce qui revient', sous: 'Ce qui est touché, ta part, les noms', href: '#ce-qui-revient' })]))}
+    `);
+  }
+  const PERIODE_RANG = (p) => (p ? PERIODES.indexOf(p) : 99);
+  const INTENS_RANG = (p) => (p ? 2 - INTENSITES.indexOf(p) : 99);
+  function trier(l, ordre) {
+    const x = l.map((e, i) => ({ e, i }));
+    const cmp = {
+      saisie: () => 0,
+      nom: (a, b) => (a.e.nom || a.e.texte || '').localeCompare(b.e.nom || b.e.texte || '', 'fr', { sensitivity: 'base' }),
+      periode: (a, b) => PERIODE_RANG(a.e.periode) - PERIODE_RANG(b.e.periode),
+      defaut: (a, b) => ((a.e.part && a.e.part[0]) || '~').localeCompare((b.e.part && b.e.part[0]) || '~', 'fr'),
+      intensite: (a, b) => INTENS_RANG(a.e.intensite) - INTENS_RANG(b.e.intensite),
+    }[ordre] || (() => 0);
+    return x.sort((a, b) => cmp(a, b) || a.i - b.i);
+  }
+  function entreeHTML(s, e, i) {
+    const nom = s === 'peurs' ? e.texte : e.nom;
+    const texte = s === 'peurs' ? (e.part || []).map(minuscule).join(', ') : (s === 'torts' ? e.texte : e.pourquoi);
+    const tags = [
+      e.aCompleter ? `<span class="etiquette etiquette--completer">${I.crayon}À compléter</span>` : '',
+      e.traitee ? `<span class="etiquette">${I.check}Traitée</span>` : '',
+      e.periode ? `<span class="etiquette">${e.periode}</span>` : '',
+      e.intensite ? `<span class="etiquette">Intensité ${minuscule(e.intensite)}</span>` : '',
+    ].filter(Boolean).join('');
+    const nouvelle = S.ui.nouvelle && S.ui.nouvelle.s === s && S.ui.nouvelle.i === i;
+    return `<li class="entree${nouvelle ? ' entree--nouvelle' : ''}"><p class="entree__nom">${esc(nom || 'Sans nom')}</p>${texte ? `<p class="entree__texte">${esc(texte)}</p>` : ''}${tags ? `<div class="etiquettes">${tags}</div>` : ''}</li>`;
+  }
+  function rSection() {
+    const s = S.ui.section || 'ressentiments';
+    const SEC = SECTIONS[s];
+    const l = S.inv[s];
+    const ordres = [['saisie', 'Ordre de saisie'], ['nom', 'Par nom'], ['periode', 'Par période de vie'], ['defaut', 'Par défaut'], ['intensite', 'Par intensité']].filter(([k]) => SEC.ordres || k !== 'nom');
+    const ordre = S.ui.ordre || 'saisie';
+    return ecran(`${barre(lienRetour('#inventaire'), `${ord(4)} étape`)}
+      ${bandeau()}
+      <div class="entete"><p class="kicker">Inventaire</p><h1 class="titre-q">${SEC.titre}</h1><p class="aide">${repere(s)}</p></div>
+      <button type="button" class="btn btn--principal" data-a="ajouter-entree" data-s="${s}">${I.plus}${SEC.ajouter}</button>
+      ${l.length ? `<div class="ordres" role="radiogroup" aria-label="Ordre de la liste">${ordres.map(([k, lib]) => `<button type="button" class="ordre" role="radio" aria-checked="${k === ordre}" data-a="ordre" data-k="${k}">${lib}</button>`).join('')}</div>
+        <ol class="entrees" aria-label="${SEC.titre}">${trier(l, ordre).map(({ e, i }) => entreeHTML(s, e, i)).join('')}</ol>`
+        : `<div class="encart"><p class="encart__titre">Aucune entrée pour l'instant.</p>${SEC.vide ? `<p class="aide">${SEC.vide}</p>` : ''}</div>`}
+      ${s === 'relations' ? liste([rangee({ titre: 'Ce que je veux pour mes relations', sous: 'Un texte libre, à part des entrées', href: '#relations-souhaits' })]) : ''}
+    `);
+  }
+  function rEntree() {
+    if (!S.ui.entree) S.ui.entree = { s: 'ressentiments', idx: null, q: 0, tmp: {} };
+    const E = S.ui.entree;
+    const SEC = SECTIONS[E.s];
+    const Qd = Q[SEC.qs[E.q]];
+    const entree = E.idx !== null ? S.inv[E.s][E.idx] : null;
+    const val = entree ? entree[Qd.champ] : undefined;
+    let corps = '';
+    if (Qd.type === 'nom') {
+      corps = `<h1 class="titre-q"><label for="champ-nom">${Qd.titre}</label></h1><p class="aide" id="champ-nom-aide">${Qd.aide}</p>${champNom('champ-nom', val || '')}
+        <button type="button" class="btn btn--principal" data-a="entree-continuer">Continuer</button>`;
+    } else if (Qd.type === 'texte') {
+      corps = `<h1 class="titre-q"><label for="champ">${Qd.titre}</label></h1><p class="aide">${Qd.aide}</p><textarea class="champ" id="champ" rows="3">${esc(val || '')}</textarea>
+        <button type="button" class="btn btn--principal" data-a="entree-continuer">Continuer</button>`;
+    } else if (Qd.type === 'multi') {
+      const choisis = E.tmp[Qd.champ] || (Array.isArray(val) ? val : []);
+      E.tmp[Qd.champ] = [...choisis];
+      corps = `<h1 class="titre-q" id="q-titre">${Qd.titre}</h1><p class="aide">${Qd.aide}${Qd.ajout ? '' : ''}</p>
+        <div class="choix-liste" role="group" aria-labelledby="q-titre">${Qd.options().map((o) => `<button type="button" class="choix" data-a="entree-multi" data-v="${esc(o)}" aria-pressed="${choisis.includes(o)}"><span>${o}</span><span class="choix__marque" aria-hidden="true">${I.check}</span></button>`).join('')}</div>
+        ${Qd.ajout ? (S.ui.ajoutDefaut
+          ? `<div class="champ-bloc"><label class="champ-libelle" for="champ-defaut">Nouveau défaut</label><input class="champ" id="champ-defaut" type="text" autocomplete="off"></div><button type="button" class="btn btn--second" data-a="defaut-ajouter">${I.plus}Ajouter ce défaut</button>`
+          : `<button type="button" class="btn btn--second" data-a="defaut-ouvrir">${I.plus}Ajouter un défaut</button>`) : ''}
+        <button type="button" class="btn btn--principal" data-a="entree-continuer">Continuer</button>`;
+    } else {
+      corps = `<h1 class="titre-q" id="q-titre">${Qd.titre}</h1><p class="aide">${Qd.aide}</p>
+        <div class="choix-liste" role="radiogroup" aria-labelledby="q-titre">${Qd.options().map((o) => `<button type="button" class="choix" role="radio" aria-checked="${val === o}" data-a="entree-unique" data-v="${esc(o)}"><span>${o}</span><span class="choix__marque" aria-hidden="true">${I.check}</span></button>`).join('')}</div>`;
+    }
+    return ecran(`${barre(btnRetour('entree-retour'), SEC.titre)}
+      <section class="question">
+        <p class="kicker">${SEC.un} · ${E.q + 1} sur ${SEC.qs.length}</p>
+        ${corps}
+        ${secondaires(btnTexte('Plus tard', 'entree-plus-tard'), btnTexte('Passer', 'entree-passer'))}
+      </section>`);
+  }
+
+  function rNotes() {
+    const n = S.ui.notesEtape || 4;
+    if (S.ui.noteAjout) {
+      return ecran(`${barre(btnRetour('note-annuler'), `${ord(n)} étape`)}
+        <section class="question">
+          <p class="kicker">Notes de parrainage</p>
+          <h1 class="titre-q"><label for="champ-note">Ta note</label></h1>
+          <textarea class="champ" id="champ-note" rows="3"></textarea>
+          <button type="button" class="bascule" data-a="note-aborder" aria-pressed="${!!S.ui.noteAborder}">À aborder<span class="bascule__piste" aria-hidden="true"></span></button>
+          <p class="aide">Une note « à aborder » paraît aussi sur la fiche de ${S.parrain.prenom}, pour votre prochaine conversation.</p>
+          <button type="button" class="btn btn--principal" data-a="note-enregistrer">Enregistrer</button>
+          <p class="astuce" id="astuce" aria-live="polite"></p>
+          ${secondaires(btnTexte('Plus tard', 'note-annuler'))}
+        </section>`);
+    }
+    const notes = S.notes.filter((x) => x.etape === n).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    return ecran(`${barre(lienRetour(`#${PRATIQUER[n] || 'etapes'}`), `${ord(n)} étape`)}
+      ${bandeau()}
+      <div class="entete"><h1 class="titre-q">Notes de parrainage</h1><p class="aide">Ce que tu travailles avec ${S.parrain.prenom}, daté.</p></div>
+      <button type="button" class="btn btn--principal" data-a="note-ouvrir">${I.plus}Ajouter une note</button>
+      ${notes.length ? `<ul class="pile">${notes.map((x) => `<li class="note${S.ui.noteNouvelle === x.id ? ' note--nouvelle' : ''}"><p class="note__texte">${esc(x.texte)}</p><div class="note__pied"><span class="note__date">${dateLongue(x.date)}</span>${x.aborder ? `<span class="etiquette etiquette--aborder">${I.drapeau}À aborder</span>` : ''}</div></li>`).join('')}</ul>`
+        : `<div class="encart"><p class="encart__titre">Aucune note pour l'instant.</p></div>`}
+    `);
+  }
+
+  function rPassage() {
+    const n = S.ui.passage || 5;
+    return ecran(`${barre(lienRetour(`#etape-${n}-decouvrir`), `${ord(n)} étape`)}
+      <section class="question">
+        <div class="carte" style="min-height:190px;justify-content:flex-end">${ARCHE()}<p class="carte__kicker">Passer à la ${ord(n)} étape</p><h1 class="carte__titre" style="font-size:var(--t-question)">L'as-tu vu avec ton parrain ?</h1></div>
+        <p class="aide">On change d'étape avec son parrain. Ta ${ord(S.etape)} étape reste ouverte : rien de ce que tu y as fait n'est perdu.</p>
+        <button type="button" class="btn btn--principal" data-a="passage-oui">Oui</button>
+        <button type="button" class="btn btn--second" data-a="appeler-parrain">${I.tel}L'appeler</button>
+        ${secondaires(btnTexte('Plus tard', 'go', `data-to="#etape-${n}-decouvrir"`))}
+      </section>`);
+  }
+
+  const RELECTURE_Q = ["Qu'est-ce qui revient le plus souvent ?", 'Où est ta part, chaque fois ?', "Qu'est-ce qui sera le plus dur à dire ?"];
+  function rRelecture() {
+    return ecran(`${barre(btnFermer('fermer-etape'), `${ord(5)} étape`)}
+      ${bandeau()}
+      ${modes(5, 'pratiquer')}
+      <div class="entete"><h1 class="titre-q">Tout partager</h1><p class="aide">Prépare ce que tu vas dire, puis dis-le à une personne de confiance.</p></div>
+      <h2 class="titre-groupe">La relecture, en trois questions</h2>
+      ${liste(RELECTURE_Q.map((q, i) => rangee({ titre: q, sous: S.relecture[i] ? esc(S.relecture[i]) : 'Pas encore de réponse', a: 'relecture-q', data: `data-i="${i}"` })))}
+      <h2 class="titre-groupe">Aussi dans cette étape</h2>
+      ${liste(aussiEtape(5, [
+        rangee({ titre: 'Produire le résumé', sous: S.resumeCeMois ? 'Prochain résumé gratuit le 1<sup>er</sup> janvier 2027' : 'Tout ton inventaire en PDF, pour ta 5<sup>e</sup> étape', a: 'go', data: 'data-to="#resume"' }),
+        rangee({ titre: 'Choisir la bonne personne', sous: 'À qui tout dire', href: '#bonne-personne' }),
+        rangee({ titre: "Je l'ai faite", sous: 'Avec qui, quand, et après la conversation', href: '#cinquieme-faite' }),
+      ]))}
+    `);
+  }
+  function rRelectureQuestion() {
+    const i = S.ui.relQ || 0;
+    return ecran(`${barre(lienRetour('#relecture'), `${ord(5)} étape`)}
+      <section class="question">
+        <p class="kicker">Relecture · ${i + 1} sur 3</p>
+        <h1 class="titre-q"><label for="champ">${RELECTURE_Q[i]}</label></h1>
+        ${i === 0 ? '<a class="lien-fort" href="#ce-qui-revient">Voir ce qui revient dans ton inventaire</a>' : ''}
+        <textarea class="champ" id="champ" rows="4">${esc(S.relecture[i])}</textarea>
+        <button type="button" class="btn btn--principal" data-a="relecture-continuer">Continuer</button>
+        ${secondaires(btnTexte('Plus tard', 'go', 'data-to="#relecture"'), btnTexte('Passer', 'relecture-passer'))}
+      </section>`);
+  }
+  function rResume() {
+    const etat = S.ui.resumeEtat || (S.resumeCeMois ? 'limite' : 'dispo');
+    const tete = barre(lienRetour('#relecture'), `${ord(5)} étape`);
+    if (etat === 'limite') {
+      return ecran(`${tete}<section class="question">
+        <p class="kicker">Résumé</p>
+        <h1 class="titre-q">Ton résumé du mois est déjà fait.</h1>
+        <div class="encart"><p class="encart__titre">Le prochain résumé gratuit sera possible le 1<sup>er</sup> janvier 2027.</p><p class="aide">Ton inventaire, lui, n'a aucune limite : tu peux continuer d'y écrire.</p></div>
+        ${ecouter()}
+        <button type="button" class="btn btn--principal" data-a="go" data-to="#relecture"><span>Revenir à la ${ord(5)} étape</span></button>
+        <p class="aide">Avec Confort, tu produis un résumé quand tu veux. <a href="#confort">Voir Confort</a></p>
+      </section>`);
+    }
+    if (etat === 'echec') {
+      return ecran(`${tete}<section class="question">
+        <p class="kicker">Résumé</p>
+        <h1 class="titre-q">Le résumé n'a pas pu être produit.</h1>
+        <p class="aide">Rien n'est compté pour ce mois. Tu peux recommencer.</p>
+        <button type="button" class="btn btn--principal" data-a="produire-pdf">Recommencer</button>
+        ${secondaires(btnTexte('Plus tard', 'go', 'data-to="#relecture"'))}
+      </section>`);
+    }
+    return ecran(`${tete}<section class="question">
+      <p class="kicker">Résumé</p>
+      <h1 class="titre-q">Tout ton inventaire, dans un PDF</h1>
+      <p class="aide">Chaque section, chaque entrée, traitée ou non, dans l'ordre où tu l'as écrite. Rien n'est trié, rien n'est laissé de côté.</p>
+      <div class="encart"><p class="encart__titre">À qui le montrer</p><p class="aide">À la personne avec qui tu fais ta ${ord(5)} étape, souvent ton parrain. Le fichier porte le titre « Inventaire » et la date, sans nom ni logo.</p></div>
+      ${ecouter()}
+      <button type="button" class="btn btn--principal" data-a="produire-pdf">${I.doc}Produire le PDF</button>
+      <p class="aide" style="text-align:center">Un résumé gratuit par mois.</p>
+      ${secondaires(btnTexte('Plus tard', 'go', 'data-to="#relecture"'))}
+    </section>`);
+  }
+  function rBonnePersonne() {
+    return ecran(`${barre(lienRetour('#relecture'), `${ord(5)} étape`)}
+      <section class="question">
+        <h1 class="titre-q">Choisir la bonne personne</h1>
+        <div class="encart"><p class="texte-lu">Choisis quelqu'un qui sait garder un secret et qui comprend la démarche des étapes. Souvent, c'est ton parrain.</p></div>
+        <div class="encart"><p class="texte-lu">Ton inventaire nomme d'autres personnes. Avant de parler, pense à elles : ce que tu dis ne doit pas leur nuire.</p></div>
+        <div class="encart"><p class="texte-lu">Prends un moment où vous ne serez pas pressés. Tout dire demande du temps.</p></div>
+        ${ecouter()}
+      </section>`);
+  }
+
+  /* ================= Moi ================= */
+  function rMoi() {
+    const g = (titre, items) => `<h2 class="titre-groupe">${titre}</h2>${liste(items)}`;
+    return ecran(`${barrePage('Moi')}
+      ${bandeau()}
+      ${g('Toi', [
+        rangee({ titre: 'Profil', sous: 'Accord, Puissance supérieure, langue, province, heures', href: '#profil' }),
+        rangee({ titre: 'Dépendances et compteurs', sous: S.deps.map((d) => d.nom).join(', '), href: '#compteurs' }),
+      ])}
+      ${g('Ton entourage', [
+        rangee({ titre: S.parrain.nom, sous: `Ton ${S.parrain.forme}`, href: '#parrain' }),
+        rangee({ titre: 'Membres', sous: `${S.membres.length} membres`, href: '#membres' }),
+        rangee({ titre: "Groupe d'attache", sous: 'Groupe du Renouveau de Hawkesbury', href: '#groupe' }),
+        rangee({ titre: 'Trouver une réunion', sous: 'Sur le site des AA', a: 'navigateur', data: 'data-url="aa.org/find-aa/world?cc=CA" data-titre="Trouver une réunion des AA"' }),
+      ])}
+      ${g('Ton chemin', [
+        rangee({ titre: 'Fil du chemin', sous: 'Ce que tu as fait, daté', href: '#fil-du-chemin' }),
+        rangee({ titre: "Vue de l'évolution", sous: 'Tes bilans et ton abstinence, par semaine', href: '#evolution' }),
+        rangee({ titre: 'Gratitudes passées', sous: 'Du plus récent au plus ancien', href: '#gratitudes' }),
+      ])}
+      ${g('Les moments durs', [
+        rangee({ titre: 'Crise', sous: "Tes trois gestes, ta question, ce que tu t'es écrit", href: '#crise-reglages' }),
+      ])}
+      ${g('Réglages', [
+        rangee({ titre: 'Notifications', sous: 'Tes rappels et leurs heures', href: '#notifications' }),
+        rangee({ titre: 'Verrou et confidentialité', sous: "Ce qui protège l'application", href: '#verrou-reglages' }),
+      ])}
+      ${g('Confort et soutiens', [
+        rangee({ titre: 'Confort', sous: "Ce que l'abonnement ajoute", href: '#confort' }),
+        rangee({ titre: 'Soutiens', sous: "Soutenir l'application", href: '#soutiens' }),
+      ])}
+      ${g('Tes données', [
+        rangee({ titre: 'Export', sous: 'Toutes tes données dans un fichier', href: '#export' }),
+        rangee({ titre: 'Sauvegarde et restauration', sous: 'Pour changer de téléphone', href: '#sauvegarde' }),
+        rangee({ titre: 'Effacer toutes mes données', sous: 'Avec deux confirmations', href: '#effacement', classe: 'rangee--danger' }),
+      ])}
+      ${g('Ancréa', [
+        rangee({ titre: 'À propos', sous: "Ce que l'application est, et ce qu'elle n'est pas", href: '#a-propos' }),
+        rangee({ titre: 'Lexique', sous: 'Les mots du programme', href: '#lexique' }),
+      ])}
+    `, { onglet: 'moi' });
+  }
+  function rParrain() {
+    const p = S.parrain;
+    const notes = notesAborder();
+    return ecran(`${barre(lienRetour('#moi'))}
+      ${bandeau()}
+      <section class="fiche">${ARCHE()}
+        <p class="carte__kicker">Ton ${p.forme}</p>
+        <h1 class="fiche__nom">${p.nom}</h1>
+        <p class="fiche__tel">${p.tel}</p>
+        <div class="duo"><button type="button" class="btn btn--principal" data-a="appeler-parrain">${I.tel}Appeler</button><button type="button" class="btn btn--sur-corail" data-a="ecrire-parrain">${I.bulle}Écrire</button></div>
+      </section>
+      <h2 class="titre-groupe">À aborder avec ${p.prenom}</h2>
+      ${notes.length ? `<ul class="pile">${notes.map((x) => `<li class="note"><p class="note__texte" id="na-${x.id}">${esc(x.texte)}</p><div class="note__pied"><span class="note__date">${ord(x.etape)} étape · ${dateCourte(x.date)}</span><button type="button" class="btn-petit" data-a="note-abordee" data-id="${x.id}" aria-describedby="na-${x.id}">${I.check}Abordée</button></div></li>`).join('')}</ul>`
+        : `<div class="encart"><p class="encart__titre">Rien à aborder pour l'instant.</p><p class="aide">Dans chaque étape, une note marquée « à aborder » paraît ici.</p></div>`}
+      ${S.attente.length ? `<h2 class="titre-groupe">Attend votre échange</h2><ul class="pile">${S.attente.map((x) => `<li class="note"><p class="note__texte">Réparation : ${esc(x.nom)}</p><div class="note__pied"><span class="note__date">Depuis le bilan éclair du ${dateCourte(x.date)}</span></div></li>`).join('')}</ul>` : ''}
+      <a class="lien-fort" href="#parrain-saisie">Modifier ses coordonnées</a>
+    `, { onglet: 'moi' });
+  }
+  function rFil() {
+    const l = S.fil.map((x, i) => ({ x, i })).sort((a, b) => b.x.date.localeCompare(a.x.date) || a.i - b.i);
+    return ecran(`${barre(lienRetour('#moi'))}
+      <div class="entete"><h1 class="titre-q">Fil du chemin</h1><p class="aide">Ce que tu as fait, daté, du plus récent au plus ancien.</p></div>
+      <ol class="fil">${l.map(({ x }) => `<li class="fil__item"><span class="fil__point" aria-hidden="true"></span><span class="fil__corps"><span class="fil__date">${dateLongue(x.date)}</span><span class="fil__texte">${x.texte}</span></span></li>`).join('')}</ol>
+    `, { onglet: 'moi' });
+  }
+  function rCompteurs() {
+    return ecran(`${barre(lienRetour('#moi'))}
+      ${bandeau()}
+      <div class="entete"><h1 class="titre-q">Dépendances et compteurs</h1></div>
+      ${liste(S.deps.map((d) => rangee({ titre: d.nom, sous: `${jours(joursDe(d))} · depuis le ${dateLongue(d.depart)}`, a: 'ouvrir-compteur', data: `data-id="${d.id}"` })))}
+      <a class="btn btn--second" href="#ajouter-dependance">${I.plus}Ajouter une dépendance</a>
+    `, { onglet: 'moi' });
+  }
+  function rCompteur() {
+    const d = dep(S.ui.dep || 'alcool');
+    const n = joursDe(d);
+    const duree = dureeDe(d);
+    return ecran(`${barre(lienRetour('#compteurs'))}
+      <section class="fiche">${ARCHE()}
+        <p class="carte__kicker">${d.nom}</p>
+        <h1 class="gros-chiffre">${jours(n)}</h1>
+        ${duree ? `<p class="fiche__tel">${duree}</p>` : ''}
+        <p>Depuis le ${dateLongue(d.depart)}</p>
+      </section>
+      ${d.nouveauDepart ? '<div class="encart" role="status"><p class="encart__titre">Nouvelle date de départ. Le chemin parcouru avant reste dans ton historique.</p></div>' : ''}
+      ${d.repartDemain ? `<div class="encart"><p class="encart__titre">Ce compteur repartira demain, le ${dateLongue(S.date === '2026-12-17' ? '2026-12-18' : S.date)}.</p><p class="aide">Les ${jours(n)} faits resteront dans ton historique.</p></div>` : ''}
+      <h2 class="titre-groupe">Historique</h2>
+      ${d.historique.length ? `<ul class="pile">${d.historique.map((p) => `<li class="periode"><span class="periode__dates">Du ${dateCourte(p.debut)} au ${dateLongue(p.fin)}</span><span class="periode__jours">${jours(p.jours)}</span></li>`).join('')}</ul>` : '<div class="encart"><p class="aide">Aucune période passée.</p></div>'}
+      <h2 class="titre-groupe">Réglages du compteur</h2>
+      ${liste([
+        rangee({ titre: 'Corriger la date de départ', href: '#compteur-date', classe: 'rangee--basse' }),
+        rangee({ titre: "Masquer d'Aujourd'hui", sous: 'Il continue de compter', href: '#compteur-masquer', classe: 'rangee--basse' }),
+        rangee({ titre: "Définition d'abstinence", href: '#compteur-definition', classe: 'rangee--basse' }),
+        rangee({ titre: 'Recommencer', href: '#compteur-recommencer', classe: 'rangee--basse' }),
+        rangee({ titre: 'Retirer cette dépendance', href: '#compteur-retirer', classe: 'rangee--basse rangee--danger' }),
+      ])}
+    `, { onglet: 'moi' });
+  }
+  function rCriseReglages() {
+    const ch = S.ui.choixCrise || [];
+    const pret = ch.length === 3;
+    return ecran(`${barre(lienRetour(S.ui.reglageRetour || '#moi'))}
+      ${bandeau()}
+      <div class="entete"><p class="kicker">Crise</p><h1 class="titre-q" id="q-titre">Tes trois gestes</h1>
+        <p class="aide">Choisis-en trois, dans l'ordre où tu les veux. Le bouton en haut à droite les ouvre d'un geste, même téléphone verrouillé.</p>
+        ${S.crise.choisies ? '' : '<p class="aide">Pour l\'instant : appeler Michel, respirer et la minuterie d\'envie.</p>'}</div>
+      <div class="choix-liste" role="group" aria-labelledby="q-titre">
+        ${Object.entries(ACTIONS_CRISE).map(([k, a]) => {
+          const rang = ch.indexOf(k);
+          const plein = pret && rang < 0;
+          return `<button type="button" class="choix" data-a="crise-choix" data-k="${k}" aria-pressed="${rang >= 0}"${plein ? ' aria-disabled="true"' : ''} aria-describedby="cr-${k}"><span class="choix__ico">${a.ico}</span><span>${a.libelle}</span><span class="choix__marque" aria-hidden="true">${rang >= 0 ? rang + 1 : ''}</span><span class="sr-only" id="cr-${k}">${rang >= 0 ? `choisi en position ${rang + 1}` : ''}</span></button>`;
+        }).join('')}
+      </div>
+      <p class="astuce" id="astuce" aria-live="polite">${pret ? '' : `Encore ${3 - ch.length} à choisir.`}</p>
+      <button type="button" class="btn btn--principal" data-a="crise-enregistrer"${pret ? '' : ' aria-disabled="true"'}>Enregistrer</button>
+      ${secondaires(btnTexte('Plus tard', 'crise-plus-tard'))}
+      <h2 class="titre-groupe">Aussi pour les moments durs</h2>
+      ${liste([
+        rangee({ titre: 'Ta question de crise', sous: esc(S.crise.question), href: '#crise-question-reglage' }),
+        rangee({ titre: "Ce que tu t'es écrit", sous: 'Le film joue jusqu\'au bout, tes raisons de rester abstinent', href: '#crise-ecrit-reglage' }),
+        rangee({ titre: "Lignes d'aide", sous: '9-8-8, 9-1-1 et ConnexOntario', href: '#lignes-aide' }),
+      ])}
+    `, { onglet: 'moi' });
+  }
+
+  /* ================= Crise ================= */
+  function rCrise() {
+    const ks = S.crise.choisies || CRISE_DEFAUT;
+    return ecran(`<header class="barre">${btnFermer('fermer-crise')}<div class="pousse"></div>${btnCrise()}</header>
+      <h1 class="sr-only">Aide maintenant</h1>
+      <div class="tuiles">${ks.map((k, i) => `<button type="button" class="tuile tuile--${i + 1}" data-a="crise-action" data-k="${k}"><span class="tuile__ico">${ACTIONS_CRISE[k].ico}</span><span class="tuile__mot">${ACTIONS_CRISE[k].mot()}</span></button>`).join('')}</div>
+    `, { nuit: true });
+  }
+  const teteCrise = () => `<header class="barre">${lienRetour('#crise')}<div class="pousse"></div>${btnCrise()}</header>`;
+  function rRespirer() {
+    const fini = !!S.ui.respirerFini;
+    return ecran(`<header class="barre"><div class="pousse"></div>${btnCrise()}</header>
+      <h1 class="sr-only">Respirer</h1>
+      <div class="souffle-zone"><div class="souffle${fini ? ' souffle--fini' : ''}" aria-hidden="true"></div></div>
+      <div class="pile">
+        ${fini ? '<button type="button" class="btn btn--corail" data-a="respirer-recommencer">Recommencer</button>' : ''}
+        <button type="button" class="btn btn--clair" data-a="go" data-to="#crise">Fermer</button>
+      </div>
+    `, { nuit: true });
+  }
+  function rContacts() {
+    const p = S.parrain;
+    const tous = [{ nom: p.nom, tel: p.tel, role: `Ton ${p.forme}`, parrain: true }, ...S.membres.map((m) => ({ ...m, role: 'Membre' }))];
+    return ecran(`${teteCrise()}
+      <h1 class="titre-q">Appeler ou écrire</h1>
+      <ul class="contacts">${tous.map((c, i) => `<li class="contact${c.parrain ? ' contact--parrain' : ''}"><div><p class="contact__nom" id="ct-${i}">${esc(c.nom)}</p><p class="contact__role">${c.role}</p></div>
+        <div class="duo"><button type="button" class="btn ${c.parrain ? 'btn--principal' : 'btn--corail'}" data-a="contact" data-i="${i}" data-v="appeler" aria-describedby="ct-${i}">${I.tel}Appeler</button><button type="button" class="btn ${c.parrain ? 'btn--sur-corail' : 'btn--second'}" data-a="contact" data-i="${i}" data-v="ecrire" aria-describedby="ct-${i}">${I.bulle}Écrire</button></div></li>`).join('')}</ul>
+    `, { nuit: true });
+  }
+  function rCriseTexte(titre, blocs) {
+    return ecran(`${teteCrise()}
+      <h1 class="sr-only">${titre}</h1>
+      ${blocs.map(([k, t]) => `<section class="pile">${k ? `<p class="kicker" style="color:var(--corail)">${k}</p>` : ''}<p class="grand-texte">${esc(t)}</p></section>`).join('')}
+      ${ecouter()}
+    `, { nuit: true });
+  }
+  const rCriseEcrit = () => rCriseTexte('Ce que je me suis écrit', [["Le film joue jusqu'au bout", S.crise.film], ['Mes raisons de rester abstinent', S.crise.raisons]]);
+  const rCriseQuestion = () => rCriseTexte('Ma question de crise', [['', S.crise.question]]);
+  const rCrisePriere = () => rCriseTexte('Prière de la sérénité', [['', `${S.pn}, accorde-moi la sérénité d'accepter ce que je ne peux pas changer, le courage de changer ce que je peux, et la sagesse d'en voir la différence.`]]);
+  function rMinuterie() {
+    const m = S.ui.min || {};
+    if (m.fini) {
+      return ecran(`${teteCrise()}<div class="souffle-zone"><p class="grand-texte" style="text-align:center">Le temps est écoulé.</p></div>
+        <h1 class="sr-only">Minuterie d'envie</h1>
+        <div class="pile"><button type="button" class="btn btn--corail" data-a="minuterie" data-v="${m.duree || 10}">Recommencer</button><button type="button" class="btn btn--clair" data-a="go" data-to="#crise">Fermer</button></div>`, { nuit: true });
+    }
+    if (m.fin) {
+      return ecran(`${teteCrise()}<h1 class="sr-only">Minuterie d'envie</h1>
+        <div class="souffle-zone"><p class="temps" id="temps" role="timer">${formatTemps(m.fin - Date.now())}</p></div>
+        <div class="pile"><button type="button" class="btn btn--clair" data-a="go" data-to="#crise">Arrêter</button></div>`, { nuit: true });
+    }
+    return ecran(`${teteCrise()}
+      <h1 class="titre-q">Combien de temps ?</h1>
+      <div class="pile">${[5, 10, 20].map((v) => `<button type="button" class="btn btn--corail choix-gros" data-a="minuterie" data-v="${v}">${v}${NB}min</button>`).join('')}</div>
+    `, { nuit: true });
+  }
+  const formatTemps = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+  /* ================= Verrou ================= */
+  function rVerrou() {
+    return `<main class="ecran"><header class="barre"><div class="pousse"></div>${btnCrise()}</header>
+      <section class="verrou">${SIGNE}<p class="verrou__nom">Ancréa</p><h1 class="aide">Déverrouille pour continuer.</h1>
+        <button type="button" class="btn btn--principal" style="max-width:320px" data-a="deverrouiller">${I.cadenas}Déverrouiller</button>
+        <button type="button" class="btn btn--texte" data-a="go" data-to="#code-oublie">Code oublié ?</button>
+      </section>
+      ${S.ui.bio ? `<div class="bio"><div class="feuille" role="dialog" aria-labelledby="bio-titre"><div class="feuille__poignee"></div><p class="feuille__nom" id="bio-titre" style="text-align:center">Ancréa</p><p class="feuille__meta" style="text-align:center">Touche le capteur d'empreinte</p>
+        <button type="button" class="cible" style="align-self:center" data-a="bio-ok" aria-label="Capteur d'empreinte"><span class="cible__ico" style="width:72px;height:72px;border-radius:50%">${I.empreinte}</span></button>
+        <button type="button" class="systeme__btn" data-a="bio-annuler">Annuler</button></div></div>` : ''}
+    </main>`;
+  }
+
+  /* ================= Écrans du système (simulés) ================= */
+  const teteSys = (titre = '') => `<div class="systeme__barre" style="padding-top:26px"><button type="button" class="systeme__retour" data-a="retour-sys">${I.retour}Revenir à Ancréa</button><span class="systeme__titre">${titre}</span></div>`;
+  function rComposeur() {
+    const c = S.ui.appel || { nom: S.parrain.nom, tel: S.parrain.tel, initiales: S.parrain.initiales };
+    const initiales = c.initiales || c.nom.split(/\s+/).map((x) => x[0]).slice(0, 2).join('');
+    return `<div class="systeme">${teteSys('Téléphone')}
+      <div class="composeur"><div class="composeur__avatar" aria-hidden="true">${esc(initiales)}</div><h1 class="composeur__nom">${esc(c.nom)}</h1><p class="composeur__num">${c.tel}</p>
+        <p class="composeur__etat" aria-live="polite">${S.ui.enAppel ? 'Appel en cours…' : ''}</p>
+        ${S.ui.enAppel ? `<button type="button" class="composeur__appel composeur__appel--fin" data-a="sys-raccrocher" aria-label="Raccrocher">${I.tel}</button>` : `<button type="button" class="composeur__appel" data-a="sys-appel" aria-label="Lancer l'appel">${I.tel}</button>`}
+      </div></div>`;
+  }
+  function rMessage() {
+    const c = S.ui.message || { nom: S.parrain.nom, tel: S.parrain.tel };
+    return `<div class="systeme">${teteSys('Messages')}
+      <div style="background:#fff;padding:4px 20px 14px"><h1 style="font-size:20px;font-weight:600">${esc(c.nom)}</h1><p style="color:#44474F;font-size:14px">${c.tel}</p></div>
+      <div class="messages">${S.ui.envoye ? `<p class="bulle">${esc(S.ui.envoye)}</p><p class="bulle__etat">Envoyé</p>` : ''}</div>
+      ${S.ui.envoye ? '' : `<div class="saisie-msg"><label class="sr-only" for="msg">Message</label><textarea id="msg" rows="1">${esc(S.message)}</textarea><button type="button" data-a="sys-envoyer" aria-label="Envoyer">${I.envoyer}</button></div>`}
+    </div>`;
+  }
+  function documentPdf() {
+    const v = (x) => (x && (!Array.isArray(x) || x.length) ? esc(Array.isArray(x) ? x.map(minuscule).join(', ') : x) : 'sans réponse');
+    const ligne = (k, x) => `<dt>${k} : </dt><dd>${v(x)}</dd>`;
+    const bloc = (titre, l, f) => `<h2>${titre}</h2>${l.length ? `<ol>${l.map(f).join('')}</ol>` : '<p>Aucune entrée.</p>'}`;
+    return `<article class="doc" aria-label="Aperçu du document">
+      <h1>Inventaire</h1><p>${dateLongue(S.date)}</p>
+      ${bloc('Ressentiments', S.inv.ressentiments, (e) => `<li><h3>${v(e.nom)}</h3><dl>${ligne('Pourquoi', e.pourquoi)}${ligne('Ce que ça touche', e.touche)}${ligne('Ma part', e.part)}${ligne('Période de vie', e.periode && minuscule(e.periode))}${ligne('Intensité', e.intensite && minuscule(e.intensite))}${ligne('Traitée', e.traitee ? 'oui' : 'non')}</dl></li>`)}
+      ${bloc('Peurs', S.inv.peurs, (e) => `<li><h3>${v(e.texte)}</h3><dl>${ligne('Ma part', e.part)}${ligne('Période de vie', e.periode && minuscule(e.periode))}${ligne('Intensité', e.intensite && minuscule(e.intensite))}</dl></li>`)}
+      ${bloc('Torts causés', S.inv.torts, (e) => `<li><h3>${v(e.nom)}</h3><dl>${ligne("Ce que j'ai fait", e.texte)}${ligne('Période de vie', e.periode && minuscule(e.periode))}${ligne('Intensité', e.intensite && minuscule(e.intensite))}</dl></li>`)}
+      ${bloc('Relations', S.inv.relations, (e) => `<li><h3>${v(e.nom)}</h3></li>`)}
+      <h2>Ce que je veux pour mes relations</h2><p>${S.souhaitsRelations ? esc(S.souhaitsRelations) : 'Rien d\'écrit.'}</p>
+    </article>`;
+  }
+  const FICHIER = () => `notes-${S.date}.pdf`;
+  function rPdf() {
+    return `<div class="systeme systeme--cadre">${teteSys(FICHIER())}<div class="doc-zone">${documentPdf()}</div>
+      <div class="systeme__pied"><button type="button" class="systeme__btn" data-a="go" data-to="#feuille-partage">${I.partager}Partager</button></div></div>`;
+  }
+  function rFeuille() {
+    const cibles = [['Messages', I.bulle], ['Courriel', I.courriel], ['Fichiers', I.dossier], ['Imprimer', I.imprimante]];
+    return `<div class="systeme systeme--cadre">${teteSys(FICHIER())}<div class="doc-zone">${documentPdf()}</div></div>
+      <div class="voile"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="feuille-titre">
+        <div class="feuille__poignee"></div>
+        <div class="feuille__fichier"><div class="feuille__vignette">${I.doc}</div><div><p class="feuille__nom" id="feuille-titre">${FICHIER()}</p><p class="feuille__meta">Document PDF</p></div></div>
+        <div class="cibles">${cibles.map(([l, ico]) => `<button type="button" class="cible" data-a="partage-cible" data-v="${l}"><span class="cible__ico">${ico}</span>${l}</button>`).join('')}</div>
+        <button type="button" class="systeme__btn" data-a="partage-fermer">Fermer</button>
+      </div></div>`;
+  }
+  function rNavigateur() {
+    const u = S.ui.url || { url: 'aa.org/fr/the-twelve-steps', titre: 'Les Douze Étapes' };
+    return `<div class="systeme">${teteSys('Navigateur')}
+      <div class="systeme__barre"><span class="nav-url">${I.cadenas}${esc(u.url)}</span></div>
+      <div class="nav-page"><p class="nav-page__site">aa.org</p><h1 class="nav-page__titre">${esc(u.titre)}</h1>
+        <p style="color:#44474F">La page s'ouvre dans ton navigateur, hors d'Ancréa.</p>
+        <div class="nav-page__ligne" style="width:92%"></div><div class="nav-page__ligne" style="width:84%"></div><div class="nav-page__ligne" style="width:88%"></div><div class="nav-page__ligne" style="width:60%"></div>
+      </div></div>`;
+  }
+
+  /* ================= Écrans simples (hors des parcours de Martin) ================= */
+  const SIMPLES = {
+    pause: ['plein', 'Pause', "Quatre gestes, un par écran : demander que le défaut soit enlevé, en parler tout de suite à quelqu'un, réparer vite, penser à quelqu'un à aider.", '#aujourdhui'],
+    'plan-reparation': ['plein', 'Plan de réparation', "Ce que tu veux dire et ce que tu t'engages à changer, avec les deux rappels qui accompagnent chaque réparation.", '#aujourdhui'],
+    'cinquieme-faite': ['plein', "Je l'ai faite", `Avec qui et quand tu as fait ta ${ord(5)} étape, puis l'heure au calme qui suit la conversation.`, '#relecture'],
+    'ce-qui-revient': ['plein', 'Ce qui revient', 'Ce qui est touché, ta part et les noms, du plus fréquent au moins fréquent, pour tout ton inventaire.', '#inventaire'],
+    'mon-texte': ['plein', 'Mon texte', "Le texte de l'étape tiré de ton propre livre, collé ici. Il reste sur ton téléphone et remplace le nôtre.", '#inventaire'],
+    'relations-souhaits': ['plein', 'Ce que je veux pour mes relations', 'Un texte libre, gardé à part des entrées de la section Relations.', '#inventaire-section'],
+    'etape-1-pratiquer': ['plein', `${ord(1)} étape`, "Tes tentatives de contrôle, ton journal des pensées et la question de l'aveu.", '#etapes'],
+    'etape-2-pratiquer': ['plein', `${ord(2)} étape`, "Le nom de ta Puissance supérieure, ce qu'elle est, ce qu'elle n'est pas, et la phrase qui les réunit.", '#etapes'],
+    'etape-3-pratiquer': ['plein', `${ord(3)} étape`, `La prière de la ${ord(3)} étape, et avec qui tu l'as dite : avec Michel, le 2 septembre 2026.`, '#etapes'],
+    quotidien: ['plein', 'Le quotidien', 'Le bilan du matin, la pause, le bilan du soir, le bilan éclair, la méditation, le journal de service et les bilans passés.', '#etapes'],
+    profil: ['moi', 'Profil', 'Ton accord, ta Puissance supérieure, ta langue, ta province, tes heures du matin et du soir, et ton point de départ.', '#moi'],
+    membres: ['moi', 'Membres', "Patrice, Jean-François, Ginette et les autres, dans l'ordre que tu choisis, chacun à un geste.", '#moi'],
+    groupe: ['moi', "Groupe d'attache", `Groupe du Renouveau de Hawkesbury, lundi et jeudi à 19${NB}h${NB}30, sous-sol de l'église Saint-Alphonse.`, '#moi'],
+    evolution: ['moi', "Vue de l'évolution", "Par semaine : tes réponses au bilan du soir, tes jours d'abstinence et ton journal des pensées.", '#moi'],
+    gratitudes: ['moi', 'Gratitudes passées', 'Tes gratitudes, jour par jour, de la plus récente à la plus ancienne.', '#moi'],
+    notifications: ['moi', 'Notifications', 'Chaque rappel, son heure, et son texte neutre qui ne dit rien de ta démarche.', '#moi'],
+    'verrou-reglages': ['moi', 'Verrou et confidentialité', "Le verrou à l'ouverture, le code de l'application et l'écran masqué dans les applications récentes.", '#moi'],
+    confort: ['moi', 'Confort', "Ce que l'abonnement ajoute, sans rien retirer de ce qui est gratuit : résumés sans limite, sauvegarde, musiques.", '#moi'],
+    soutiens: ['moi', 'Soutiens', "Trois façons de soutenir l'application, qui ne débloquent rien.", '#moi'],
+    export: ['moi', 'Export', 'Toutes tes données dans un fichier lisible, que tu gardes où tu veux.', '#moi'],
+    sauvegarde: ['moi', 'Sauvegarde et restauration', 'Un fichier chiffré par ta phrase secrète, pour tout retrouver sur un autre téléphone.', '#moi'],
+    effacement: ['moi', 'Effacer toutes mes données', 'Ce qui sera effacé, et la confirmation en deux temps.', '#moi'],
+    'a-propos': ['moi', 'À propos', "Ce que l'application n'est pas : ni les réunions, ni le parrain, ni un service de santé.", '#moi'],
+    lexique: ['moi', 'Lexique', 'Les mots du programme, chacun expliqué en une phrase.', '#moi'],
+    'parrain-saisie': ['moi', 'Modifier ton parrain', 'Son nom, son numéro et la forme « parrain » ou « marraine ».', '#parrain'],
+    'ajouter-dependance': ['moi', 'Ajouter une dépendance', 'Le catalogue, ou une dépendance que tu écris, avec sa date de départ.', '#compteurs'],
+    'compteur-date': ['moi', 'Corriger la date de départ', 'Une date passée ou celle du jour.', '#compteur'],
+    'compteur-masquer': ['moi', "Masquer d'Aujourd'hui", "Le compteur disparaît de l'écran Aujourd'hui et continue de compter.", '#compteur'],
+    'compteur-definition': ['moi', "Définition d'abstinence", 'Ce que tu as défini avec ton parrain, rappelé le soir.', '#compteur'],
+    'compteur-recommencer': ['moi', 'Recommencer', 'Une nouvelle date de départ ; la période en cours rejoint ton historique.', '#compteur'],
+    'compteur-retirer': ['moi', 'Retirer cette dépendance', 'Ce qui sera effacé avec elle, et une confirmation.', '#compteur'],
+    'crise-question-reglage': ['moi', 'Ta question de crise', S.crise.question, '#crise-reglages'],
+    'crise-ecrit-reglage': ['moi', "Ce que tu t'es écrit", "« Le film joue jusqu'au bout » et « Mes raisons de rester abstinent », écrits d'avance.", '#crise-reglages'],
+    'lignes-aide': ['moi', "Lignes d'aide", `9-8-8, appel ou texto, 24${NB}h sur 24 ; 9-1-1 ; ConnexOntario, 1-866-531-2600, 24${NB}h sur 24.`, '#crise-reglages'],
+    'crise-halt': ['crise', 'HALT', 'Faim, colère, solitude, fatigue : quatre questions, une par écran, puis un geste simple pour chaque « Oui ».', '#crise'],
+    'code-oublie': ['verrou', 'Code oublié', 'Sans ton code, tes données ne peuvent pas être ouvertes. Tu peux les effacer et repartir, en deux confirmations.', '#verrou'],
+  };
+  for (let n = 6; n <= 12; n += 1) {
+    const lignes = {
+      6: 'Être entièrement disposé à ce que Dieu enlève tes défauts : ce que le Gros Livre en dit, en quelques écrans courts.',
+      7: 'Demander humblement que tes défauts soient enlevés, et la prière de la 7<sup>e</sup> étape.',
+      8: 'La liste des personnes à qui tu as fait du tort, tirée de ton inventaire, et le consentement à réparer.',
+      9: "Faire amende honorable, sauf quand cela nuirait, en en parlant d'abord à Michel.",
+      10: "Continuer l'inventaire chaque jour, et admettre tes torts aussitôt.",
+      11: 'La prière et la méditation, le matin, pendant la journée et le soir.',
+      12: 'Le réveil spirituel, transmettre le message et vivre ces principes partout.',
+    };
+    SIMPLES[`etape-${n}-decouvrir`] = ['plein', `${ord(n)} étape`, lignes[n], '#etapes'];
+  }
+  function rSimple(nom) {
+    const [type, titre, ligne, retour] = SIMPLES[nom];
+    const back = type === 'plein' ? (S.ui.origine && ['#etapes', '#aujourdhui'].includes(retour) ? retour : retour) : retour;
+    const corps = `<div class="entete"><h1 class="titre-q">${titre}</h1><p class="aide">${esc(ligne).replace(/&lt;(\/?)sup&gt;/g, '<$1sup>')}</p></div>`;
+    if (type === 'crise') return ecran(`${teteCrise()}${corps}`, { nuit: true });
+    if (type === 'verrou') return ecran(`${barre(lienRetour(back))}${corps}`);
+    if (type === 'moi') return ecran(`${barre(lienRetour(back))}${corps}`, { onglet: 'moi' });
+    return ecran(`${barre(lienRetour(back))}${corps}`);
+  }
+
+  /* ================= Routes ================= */
+  const ROUTES = {
+    aujourdhui: ['onglet', rAujourdhui, "Aujourd'hui"],
+    etapes: ['onglet', rEtapes, 'Étapes'],
+    moi: ['onglet', rMoi, 'Moi'],
+    parrain: ['onglet', rParrain, 'Ton parrain'],
+    'fil-du-chemin': ['onglet', rFil, 'Fil du chemin'],
+    compteurs: ['onglet', rCompteurs, 'Dépendances et compteurs'],
+    compteur: ['onglet', rCompteur, 'Compteur'],
+    'crise-reglages': ['onglet', rCriseReglages, 'Crise'],
+    'matin-besoin': ['plein', rMatinBesoin, 'Bilan du matin'],
+    'matin-demande': ['plein', rMatinDemande, 'Bilan du matin'],
+    'matin-pensee': ['plein', rMatinPensee, 'Bilan du matin'],
+    'soir-gratitudes': ['plein', rSoirGratitudes, 'Bilan du soir'],
+    'soir-abstinence': ['plein', rSoirAbstinence, 'Bilan du soir'],
+    'soir-apres-non': ['plein', rSoirApresNon, 'Bilan du soir'],
+    'soir-merci': ['plein', rSoirMerci, 'Bilan du soir'],
+    'bilan-eclair': ['plein', rBilanEclair, 'Bilan éclair'],
+    'demande-7e': ['plein', rDemande7, 'Demande de la 7e étape'],
+    nuisance: ['plein', rNuisance, 'Réparation'],
+    'reparation-attente': ['plein', rReparationAttente, 'Réparation'],
+    'etape-4-decouvrir': ['plein', () => rDecouvrir(4), '4e étape'],
+    'etape-5-decouvrir': ['plein', () => rDecouvrir(5), '5e étape'],
+    inventaire: ['plein', rInventaire, 'Inventaire'],
+    'inventaire-section': ['plein', rSection, 'Inventaire'],
+    'inventaire-entree': ['plein', rEntree, 'Inventaire'],
+    notes: ['plein', rNotes, 'Notes de parrainage'],
+    'passage-etape': ['plein', rPassage, "Changer d'étape"],
+    relecture: ['plein', rRelecture, '5e étape'],
+    'relecture-question': ['plein', rRelectureQuestion, 'Relecture'],
+    resume: ['plein', rResume, 'Résumé'],
+    'bonne-personne': ['plein', rBonnePersonne, 'Choisir la bonne personne'],
+    crise: ['crise', rCrise, 'Aide'],
+    'crise-respirer': ['crise', rRespirer, 'Respirer'],
+    'crise-contacts': ['crise', rContacts, 'Appeler ou écrire'],
+    'crise-ecrit': ['crise', rCriseEcrit, 'Ce que je me suis écrit'],
+    'crise-question': ['crise', rCriseQuestion, 'Ma question'],
+    'crise-priere': ['crise', rCrisePriere, 'Prière de la sérénité'],
+    'crise-minuterie': ['crise', rMinuterie, "Minuterie d'envie"],
+    verrou: ['verrou', rVerrou, 'Ancréa'],
+    composeur: ['systeme', rComposeur, 'Téléphone'],
+    'message-appel': ['systeme', rMessage, 'Messages'],
+    'pdf-resume': ['systeme', rPdf, FICHIER()],
+    'feuille-partage': ['systeme', rFeuille, 'Partager'],
+    navigateur: ['systeme', rNavigateur, 'Navigateur'],
+  };
+  Object.keys(SIMPLES).forEach((k) => {
+    const t = SIMPLES[k][0];
+    ROUTES[k] = [t === 'moi' ? 'onglet' : t, () => rSimple(k), SIMPLES[k][1].replace(/<[^>]+>/g, '')];
+  });
+
+  /* ================= Navigation ================= */
+  let courant = null;
+  let dejaAffiche = false;
+  let minuteurs = [];
+  const aller = (h) => { if (!h.startsWith('#')) h = `#${h}`; if (location.hash === h) naviguer(); else location.hash = h; };
+
+  function entrer(nom, prec) {
+    const p = prec && prec.nom;
+    if (nom === 'etape-4-decouvrir') S.ouvertes[4] = true;
+    if (nom === 'etape-5-decouvrir') S.ouvertes[5] = true;
+    if (nom === 'crise-respirer') S.ui.respirerFini = false;
+    if (nom === 'crise-minuterie' && p !== 'crise-minuterie') S.ui.min = {};
+    if (nom === 'composeur') S.ui.enAppel = false;
+    if (nom === 'message-appel') S.ui.envoye = '';
+    if (nom === 'feuille-partage') S.resumeCeMois = true;
+    if (nom === 'notes' && p !== 'notes') S.ui.noteAjout = false;
+    if (nom === 'bilan-eclair' && p !== 'demande-7e') S.ui.eclair = { q: 0 };
+    if (nom === 'soir-gratitudes' && p !== 'soir-abstinence') S.ui.soir = { grat: ['', '', ''], dep: 0 };
+    if (nom === 'soir-abstinence' && !S.ui.soir) S.ui.soir = { grat: ['', '', ''], dep: 0 };
+    if (nom === 'matin-demande') S.ui.appui = '';
+    if (nom === 'crise-reglages' && p !== 'crise-reglages') {
+      S.ui.choixCrise = S.crise.choisies ? [...S.crise.choisies] : [];
+      if (!S.ui.depuisCarte) S.ui.reglageRetour = '#moi';
+      S.ui.depuisCarte = false;
+    }
+    if (nom === 'inventaire-section' && p !== 'inventaire-entree' && p !== 'inventaire-section') S.ui.nouvelle = null;
+    if (nom === 'resume' && p !== 'resume') S.ui.resumeEtat = null;
+    if (nom === 'verrou') S.ui.bio = false;
+  }
+
+  function naviguer() {
+    let nom = location.hash.replace(/^#/, '') || 'aujourdhui';
+    if (!ROUTES[nom]) nom = 'aujourdhui';
+    let def = ROUTES[nom];
+    if (S.verrou && !['crise', 'systeme', 'verrou'].includes(def[0])) {
+      nom = 'verrou';
+      def = ROUTES.verrou;
+      history.replaceState(null, '', '#verrou');
+    }
+    const prec = courant;
+    if (prec && prec.nom !== nom) {
+      if (def[0] === 'crise' && prec.type !== 'crise') S.ui.criseRetour = `#${prec.nom}`;
+      if (def[0] === 'systeme' && prec.type !== 'systeme') S.ui.sysRetour = `#${prec.nom}`;
+      if (def[0] === 'plein' && prec.type === 'onglet') S.ui.origine = `#${prec.nom}`;
+    }
+    if (S.ui.toast && S.ui.toast.pour !== `#${nom}`) S.ui.toast = null;
+    const meme = prec && prec.nom === nom;
+    if (!meme) entrer(nom, prec);
+    courant = { nom, type: def[0], rendu: def[1], titre: def[2] };
+    rendre(!meme);
+  }
+
+  const dansLeCadre = () => getComputedStyle(app).overflowY !== 'visible';
+  const lireY = () => (dansLeCadre() ? app.scrollTop : window.scrollY);
+  const allerY = (y) => { if (dansLeCadre()) app.scrollTop = y; else window.scrollTo(0, y); };
+
+  function rendre(haut = true) {
+    minuteurs.forEach((t) => { clearTimeout(t); clearInterval(t); });
+    minuteurs = [];
+    const ancien = app.querySelector('.ecran--onglets, .doc-zone');
+    const y = ancien ? ancien.scrollTop : lireY();
+    app.innerHTML = typo(courant.rendu());
+    const zone = app.querySelector('.ecran--onglets, .doc-zone');
+    document.body.classList.toggle('theme-nuit', !!app.querySelector('.ecran--nuit'));
+    document.title = `${courant.titre} · Ancréa`;
+    if (haut) {
+      allerY(0);
+      if (zone) zone.scrollTop = 0;
+      const h = app.querySelector('h1');
+      if (h && dejaAffiche) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    } else if (zone) {
+      zone.scrollTop = y;
+    } else {
+      allerY(y);
+    }
+    dejaAffiche = true;
+    apres();
+  }
+  const rafraichir = () => rendre(false);
+
+  function apres() {
+    const nom = courant.nom;
+    if (nom === 'crise-respirer' && !S.ui.respirerFini) {
+      minuteurs.push(setTimeout(() => { S.ui.respirerFini = true; rafraichir(); }, 60000));
+    }
+    if (nom === 'crise-minuterie' && S.ui.min && S.ui.min.fin && !S.ui.min.fini) {
+      minuteurs.push(setInterval(() => {
+        const el = document.getElementById('temps');
+        const reste = S.ui.min.fin - Date.now();
+        if (reste <= 0) { S.ui.min.fini = true; rafraichir(); return; }
+        if (el) el.textContent = formatTemps(reste);
+      }, 250));
+    }
+    if (nom === 'matin-demande' && S.ui.appuiSimule) {
+      S.ui.appuiSimule = false;
+      const b = app.querySelector('[data-hold]');
+      if (b) commencerAppui(b);
+    }
+  }
+
+  function finir(texte, dest) {
+    const d = dest || S.ui.origine || '#aujourdhui';
+    S.ui.toast = texte ? { texte, pour: d } : null;
+    aller(d);
+  }
+  const toastIci = (texte) => { S.ui.toast = { texte, pour: `#${courant.nom}` }; };
+  const astuce = (t) => { const el = document.getElementById('astuce'); if (el) el.textContent = t; };
+  const valeur = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+
+  /* ================= Appui long ================= */
+  let tenue = null;
+  function commencerAppui(b) {
+    if (tenue || b.classList.contains('valide')) return;
+    b.classList.remove('partiel');
+    void b.offsetWidth;
+    b.classList.add('en-cours');
+    astuce('');
+    tenue = { b, t: setTimeout(() => { tenue = null; b.classList.add('valide'); ACTIONS[b.dataset.hold](); }, 1000) };
+  }
+  function lacherAppui() {
+    if (!tenue) return;
+    clearTimeout(tenue.t);
+    tenue.b.classList.remove('en-cours');
+    tenue = null;
+    astuce("Garde le doigt appuyé une seconde, jusqu'à ce que le bouton soit rempli.");
+  }
+  document.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-hold]'); if (b) { e.preventDefault(); commencerAppui(b); } });
+  document.addEventListener('pointerup', lacherAppui);
+  document.addEventListener('pointercancel', lacherAppui);
+  document.addEventListener('keydown', (e) => { const b = e.target.closest && e.target.closest('[data-hold]'); if (b && (e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); commencerAppui(b); } });
+  document.addEventListener('keyup', (e) => { if (e.target.closest && e.target.closest('[data-hold]') && (e.key === ' ' || e.key === 'Enter')) lacherAppui(); });
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
+
+  /* ================= Propositions de noms ================= */
+  function majPropositions() {
+    const champ = document.getElementById('champ-nom');
+    const zone = document.getElementById('propositions');
+    if (!champ || !zone) return;
+    const q = norm(champ.value);
+    if (!q) { zone.innerHTML = ''; return; }
+    const noms = tousLesNoms().filter((n) => { const k = norm(n); return k.startsWith(q) || k.split(/[\s'’()-]+/).some((w) => w.startsWith(q)); }).slice(0, 5);
+    zone.innerHTML = typo(noms.map((n) => { const c = compteNom(n); return `<button type="button" class="proposition" data-a="choisir-nom" data-v="${esc(n)}">${I.personne}<span>${esc(n)}</span><span class="proposition__sous" aria-hidden="true">${c ? `${c}${NB}entrée${c > 1 ? 's' : ''}` : ''}</span></button>`; }).join(''));
+  }
+  document.addEventListener('input', (e) => { if (e.target.id === 'champ-nom') majPropositions(); });
+
+  /* ================= Actions ================= */
+  const ACTIONS = {
+    go: (d) => aller(d.to),
+    crise: () => aller('#crise'),
+    'fermer-crise': () => aller(S.ui.criseRetour || '#aujourdhui'),
+    'fermer-flux': () => aller(S.ui.origine || '#aujourdhui'),
+    'fermer-etape': () => aller(S.ui.origine && S.ui.origine !== '#moi' ? S.ui.origine : '#etapes'),
+    'retour-sys': () => aller(S.ui.sysRetour || '#aujourdhui'),
+    ecouter: (d, el) => {
+      const on = el.getAttribute('aria-pressed') !== 'true';
+      el.setAttribute('aria-pressed', String(on));
+      el.querySelector('.ecouter__mot').textContent = on ? 'Arrêter' : 'Écouter';
+    },
+    'carte-plus-tard': (d) => { S.jour.cartes[d.cle] = 'plus-tard'; rafraichir(); },
+    'carte-passer': (d) => { S.jour.cartes[d.cle] = 'passer'; rafraichir(); },
+    'flux-plus-tard': (d) => { if (d.cle) S.jour.cartes[d.cle] = 'plus-tard'; aller(S.ui.origine || '#aujourdhui'); },
+    'appeler-parrain': () => { S.ui.appel = { nom: S.parrain.nom, tel: S.parrain.tel, initiales: S.parrain.initiales }; aller('#composeur'); },
+    'ecrire-parrain': () => { S.ui.message = { nom: S.parrain.nom, tel: S.parrain.tel }; aller('#message-appel'); },
+    'reglage-crise': () => { S.ui.depuisCarte = true; S.ui.reglageRetour = '#aujourdhui'; aller('#crise-reglages'); },
+    'commencer-matin': () => aller('#matin-besoin'),
+    'commencer-soir': () => aller('#soir-gratitudes'),
+    navigateur: (d) => { S.ui.url = { url: d.url, titre: d.titre }; aller('#navigateur'); },
+
+    'matin-continuer': () => { S.besoin = valeur('champ'); aller('#matin-demande'); },
+    'matin-demande-ok': () => { setTimeout(() => aller('#matin-pensee'), 350); },
+    'matin-terminer': () => { S.jour.matin = true; finir('Ton bilan du matin est gardé.'); },
+
+    'soir-continuer': () => { S.ui.soir.grat = [0, 1, 2].map((i) => valeur(`grat-${i}`)); S.ui.soir.dep = 0; aller('#soir-abstinence'); },
+    'soir-passer-grat': () => { S.ui.soir.dep = 0; aller('#soir-abstinence'); },
+    abst: (d) => {
+      const i = S.ui.soir.dep || 0;
+      const dp = S.deps[i];
+      if (d.v === 'non') { dp.repartDemain = true; S.ui.soir.non = dp.id; aller('#soir-apres-non'); return; }
+      ACTIONS['soir-suite']();
+    },
+    'soir-suite': () => {
+      const courantDep = courant.nom === 'soir-apres-non' ? S.deps.findIndex((x) => x.id === S.ui.soir.non) : (S.ui.soir.dep || 0);
+      const suivant = courantDep + 1;
+      if (suivant < S.deps.length) { S.ui.soir.dep = suivant; if (courant.nom === 'soir-abstinence') rendre(true); else aller('#soir-abstinence'); } else aller('#soir-merci');
+    },
+    'soir-terminer': () => {
+      S.jour.soir = true;
+      const items = ((S.ui.soir && S.ui.soir.grat) || []).filter(Boolean);
+      if (items.length) S.gratitudes.unshift({ date: S.date, items });
+      finir('Ton bilan du soir est gardé.');
+    },
+
+    eclair: (d) => {
+      const q = S.ui.eclair.q;
+      if (q === 0) { S.ui.eclair.q = 1; if (d.v === 'oui') aller('#demande-7e'); else rendre(true); return; }
+      if (d.v === 'oui') { S.ui.eclair.q = 2; rendre(true); return; }
+      ACTIONS['eclair-fin']();
+    },
+    'eclair-fin': () => finir('Ton bilan éclair est fait.'),
+    'demande-continuer': () => { if (!S.ui.eclair) S.ui.eclair = { q: 1 }; aller('#bilan-eclair'); },
+    'eclair-nom': () => {
+      const nom = valeur('champ-nom');
+      if (!nom) { astuce('Écris un nom, ou choisis-en un.'); return; }
+      const existant = tousLesNoms().find((n) => norm(n) === norm(nom));
+      if (!existant) S.nomsAjoutes.push(nom);
+      S.ui.reparation = { nom: existant || nom };
+      aller('#nuisance');
+    },
+    'choisir-nom': (d) => { const c = document.getElementById('champ-nom'); if (c) { c.value = d.v; c.focus(); } document.getElementById('propositions').innerHTML = ''; },
+    nuisance: (d) => {
+      if (d.v === 'non') { aller('#plan-reparation'); return; }
+      const nom = S.ui.reparation ? S.ui.reparation.nom : 'Le contremaître Dubé';
+      if (!S.attente.some((x) => norm(x.nom) === norm(nom))) S.attente.push({ nom, date: S.date });
+      aller('#reparation-attente');
+    },
+    'attente-fait': () => { const nom = S.ui.reparation && S.ui.reparation.nom; S.attente = S.attente.filter((x) => norm(x.nom) !== norm(nom)); aller('#plan-reparation'); },
+    'attente-plus-tard': () => finir(`Ta réparation attend ton échange avec ${S.parrain.prenom}. Tu la retrouves sur sa fiche.`),
+
+    'ouvrir-etape': (d) => {
+      if (d.n === 'q') { aller('#quotidien'); return; }
+      const n = Number(d.n);
+      if (PRATIQUER[n] && S.ouvertes[n]) aller(`#${PRATIQUER[n]}`);
+      else if (n === 4 || n === 5) { S.ui.dec = { ...(S.ui.dec || {}), [n]: 0 }; aller(`#etape-${n}-decouvrir`); } else aller(S.ouvertes[n] ? `#etape-${n}-pratiquer` : `#etape-${n}-decouvrir`);
+    },
+    'dec-page': (d) => { const n = Number(d.n); S.ui.dec = S.ui.dec || {}; S.ui.dec[n] = Math.max(0, (S.ui.dec[n] || 0) + Number(d.d)); rendre(true); },
+    travailler: (d) => { S.ui.passage = Number(d.n); aller('#passage-etape'); },
+    'passage-oui': () => {
+      const n = S.ui.passage || 5;
+      const avant = S.etape;
+      S.etape = n;
+      S.ouvertes[n] = true;
+      S.fil.unshift({ date: S.date, texte: `${ord(n)} étape en cours` });
+      finir(`La ${ord(n)} étape est ton étape en cours. Ta ${ord(avant)} reste ouverte, tout y est gardé.`, `#${PRATIQUER[n]}`);
+    },
+    'ouvrir-section': (d) => { S.ui.section = d.s; S.ui.ordre = 'saisie'; aller('#inventaire-section'); },
+    ordre: (d) => { S.ui.ordre = d.k; rafraichir(); },
+    'ajouter-entree': (d) => { S.ui.entree = { s: d.s, idx: null, q: 0, tmp: {} }; S.ui.ajoutDefaut = false; aller('#inventaire-entree'); },
+    'entree-continuer': () => {
+      const E = S.ui.entree;
+      const Qd = Q[SECTIONS[E.s].qs[E.q]];
+      let v;
+      if (Qd.type === 'nom') v = valeur('champ-nom');
+      else if (Qd.type === 'texte') v = valeur('champ');
+      else v = E.tmp[Qd.champ] || [];
+      sauverReponse(Qd.champ, v, Qd.type === 'nom');
+      avancerEntree();
+    },
+    'entree-unique': (d) => { const E = S.ui.entree; sauverReponse(Q[SECTIONS[E.s].qs[E.q]].champ, d.v); avancerEntree(); },
+    'entree-multi': (d, el) => {
+      const E = S.ui.entree;
+      const k = Q[SECTIONS[E.s].qs[E.q]].champ;
+      const l = E.tmp[k] || [];
+      const i = l.indexOf(d.v);
+      if (i >= 0) l.splice(i, 1); else l.push(d.v);
+      E.tmp[k] = l;
+      el.setAttribute('aria-pressed', String(i < 0));
+    },
+    'defaut-ouvrir': () => { S.ui.ajoutDefaut = true; rafraichir(); const c = document.getElementById('champ-defaut'); if (c) c.focus(); },
+    'defaut-ajouter': () => {
+      const v = valeur('champ-defaut');
+      S.ui.ajoutDefaut = false;
+      if (v && !S.defautsPerso.concat(DEFAUTS).some((x) => norm(x) === norm(v))) { S.defautsPerso.push(v); const E = S.ui.entree; (E.tmp.part = E.tmp.part || []).push(v); }
+      rafraichir();
+    },
+    'entree-passer': () => avancerEntree(),
+    'entree-plus-tard': () => {
+      const E = S.ui.entree;
+      if (E.idx !== null) { S.inv[E.s][E.idx].aCompleter = true; S.ui.nouvelle = { s: E.s, i: E.idx }; finir('Entrée gardée, marquée « à compléter ». Elle reprendra à la première question sans réponse.', '#inventaire-section'); } else aller('#inventaire-section');
+    },
+    'entree-retour': () => { const E = S.ui.entree; if (E.q > 0) { E.q -= 1; S.ui.ajoutDefaut = false; rendre(true); } else aller('#inventaire-section'); },
+
+    'ouvrir-notes': (d) => { S.ui.notesEtape = Number(d.n); S.ui.noteNouvelle = null; aller('#notes'); },
+    'note-ouvrir': () => { S.ui.noteAjout = true; S.ui.noteAborder = false; rendre(true); },
+    'note-annuler': () => { S.ui.noteAjout = false; rendre(true); },
+    'note-aborder': (d, el) => { S.ui.noteAborder = el.getAttribute('aria-pressed') !== 'true'; el.setAttribute('aria-pressed', String(S.ui.noteAborder)); },
+    'note-enregistrer': () => {
+      const t = valeur('champ-note');
+      if (!t) { astuce("Écris ta note d'abord."); return; }
+      const id = Math.max(...S.notes.map((x) => x.id)) + 1;
+      S.notes.push({ id, etape: S.ui.notesEtape || 4, date: S.date, texte: t, aborder: !!S.ui.noteAborder });
+      S.ui.noteAjout = false;
+      S.ui.noteNouvelle = id;
+      toastIci(S.ui.noteAborder ? `Note ajoutée. Elle paraît aussi sur la fiche de ${S.parrain.prenom}.` : 'Note ajoutée.');
+      rendre(true);
+    },
+    'note-abordee': (d) => {
+      const x = S.notes.find((n) => n.id === Number(d.id));
+      if (x) x.aborder = false;
+      toastIci(`Note marquée comme abordée. Elle reste dans les notes de la ${ord(x.etape)} étape.`);
+      rafraichir();
+    },
+
+    'relecture-q': (d) => { S.ui.relQ = Number(d.i); aller('#relecture-question'); },
+    'relecture-continuer': () => { S.relecture[S.ui.relQ || 0] = valeur('champ'); ACTIONS['relecture-passer'](); },
+    'relecture-passer': () => { const i = S.ui.relQ || 0; if (i < 2) { S.ui.relQ = i + 1; rendre(true); } else finir('Ta relecture est gardée.', '#relecture'); },
+    'produire-pdf': () => { S.ui.resumeEtat = null; aller('#pdf-resume'); },
+    'partage-fermer': () => finir('Le fichier du résumé est effacé de ton téléphone.', '#relecture'),
+    'partage-cible': (d) => finir(`Le résumé est parti par ${minuscule(d.v)}. Le fichier est effacé de ton téléphone.`, '#relecture'),
+
+    'ouvrir-compteur': (d) => { S.ui.dep = d.id; aller('#compteur'); },
+
+    'crise-choix': (d, el) => {
+      const ch = S.ui.choixCrise || (S.ui.choixCrise = []);
+      const i = ch.indexOf(d.k);
+      if (i >= 0) ch.splice(i, 1);
+      else if (ch.length >= 3) { astuce("Tu en as déjà trois. Retire-en un pour en choisir un autre."); return; } else ch.push(d.k);
+      rafraichir();
+    },
+    'crise-enregistrer': () => {
+      const ch = S.ui.choixCrise || [];
+      if (ch.length < 3) { astuce(`Choisis encore ${3 - ch.length} geste${3 - ch.length > 1 ? 's' : ''}.`); return; }
+      S.crise.choisies = [...ch];
+      S.carteCrise = false;
+      S.jour.cartes['reglage-crise'] = 'fait';
+      const dest = S.ui.reglageRetour || '#moi';
+      finir('Tes trois gestes sont enregistrés. Le bouton en haut à droite les ouvre.', dest);
+    },
+    'crise-plus-tard': () => { if (S.ui.reglageRetour === '#aujourdhui') S.jour.cartes['reglage-crise'] = 'plus-tard'; aller(S.ui.reglageRetour || '#moi'); },
+    'crise-action': (d) => {
+      const k = d.k;
+      if (k === 'contact') aller('#crise-contacts');
+      else if (k === 'ligne') { S.ui.appel = { nom: 'ConnexOntario', tel: '1-866-531-2600', initiales: 'C' }; aller('#composeur'); } else if (k === 'eclair') aller('#bilan-eclair');
+      else aller({ respirer: '#crise-respirer', question: '#crise-question', halt: '#crise-halt', priere: '#crise-priere', ecrit: '#crise-ecrit', minuterie: '#crise-minuterie' }[k]);
+    },
+    'respirer-recommencer': () => { S.ui.respirerFini = false; rafraichir(); },
+    contact: (d) => {
+      const p = S.parrain;
+      const tous = [{ nom: p.nom, tel: p.tel, initiales: p.initiales }, ...S.membres];
+      const c = tous[Number(d.i)];
+      if (d.v === 'appeler') { S.ui.appel = c; aller('#composeur'); } else { S.ui.message = c; aller('#message-appel'); }
+    },
+    minuterie: (d) => { const v = Number(d.v); S.ui.min = { duree: v, fin: Date.now() + v * 60000 }; rendre(true); },
+
+    deverrouiller: () => { S.ui.bio = true; rafraichir(); },
+    'bio-annuler': () => { S.ui.bio = false; rafraichir(); },
+    'bio-ok': () => { S.verrou = false; S.ui.bio = false; aller('#aujourdhui'); },
+
+    'sys-appel': () => { S.ui.enAppel = true; rafraichir(); },
+    'sys-raccrocher': () => { S.ui.enAppel = false; aller(S.ui.sysRetour || '#aujourdhui'); },
+    'sys-envoyer': () => { S.ui.envoye = valeur('msg') || S.message; rafraichir(); },
+
+    'etats-ouvrir': () => ouvrirEtats(),
+    'etats-fermer': () => fermerEtats(),
+    'etats-voile': (d, el, e) => { if (e.target === el) fermerEtats(); },
+    etat: (d) => { fermerEtats(); appliquerEtat(d.k); },
+  };
+
+  function sauverReponse(champ, v, estNom) {
+    const E = S.ui.entree;
+    const vide = v === '' || v === null || v === undefined || (Array.isArray(v) && !v.length);
+    if (E.idx === null) {
+      if (vide) return;
+      const base = { nom: '', pourquoi: '', texte: '', touche: [], part: [], periode: null, intensite: null, traitee: false, aCompleter: true };
+      S.inv[E.s].push(base);
+      E.idx = S.inv[E.s].length - 1;
+      S.derniere[E.s] = S.date;
+    }
+    let val = v;
+    if (estNom && v) { const ex = tousLesNoms().find((n) => norm(n) === norm(v)); if (ex) val = ex; }
+    S.inv[E.s][E.idx][champ] = Array.isArray(val) ? [...val] : val;
+  }
+  function avancerEntree() {
+    const E = S.ui.entree;
+    const SEC = SECTIONS[E.s];
+    E.q += 1;
+    S.ui.ajoutDefaut = false;
+    if (E.q < SEC.qs.length) { rendre(true); return; }
+    if (E.idx === null) { aller('#inventaire-section'); return; }
+    const e = S.inv[E.s][E.idx];
+    e.aCompleter = SEC.qs.some((k) => { const x = e[Q[k].champ]; return x === '' || x === null || x === undefined || (Array.isArray(x) && !x.length); });
+    S.ui.nouvelle = { s: E.s, i: E.idx };
+    const c = e.nom ? compteNom(e.nom) : 0;
+    const msg = c > 1 ? `Entrée ajoutée. « ${esc(e.nom)} » a maintenant ${c}${NB}entrées.` : `Entrée ajoutée aux ${minuscule(SEC.titre)}.`;
+    S.ui.entree = null;
+    finir(e.aCompleter ? `${msg} Quelques questions restent sans réponse : elle est marquée « à compléter ».` : msg, '#inventaire-section');
+  }
+
+  /* ================= États du prototype ================= */
+  const ETATS_ECRAN = {
+    'matin-demande': [['appui-cours', 'Appui en cours'], ['appui-seconde', "Appui d'une seconde"]],
+    resume: [['resume-dispo', 'Résumé disponible'], ['resume-limite', 'Limite du mois'], ['resume-echec', 'Échec de production']],
+    'crise-respirer': [['respirer-fin', 'Fin de la minute']],
+    'crise-minuterie': [['minuterie-fin', 'Minuterie terminée']],
+  };
+  function ouvrirEtats() {
+    const b = (k, l, on = false) => `<button type="button" data-a="etat" data-k="${k}" aria-pressed="${on}">${l}</button>`;
+    const propres = ETATS_ECRAN[courant.nom] || [];
+    panneau.innerHTML = typo(`<div class="etats-voile" data-a="etats-voile"><div class="etats-feuille" role="dialog" aria-modal="true" aria-labelledby="etats-titre">
+      <div class="etats-entete"><h2 class="etats-titre" id="etats-titre">États</h2><button type="button" class="btn-rond" data-a="etats-fermer" aria-label="Fermer les états">${I.fermer}</button></div>
+      <div class="etats-groupe"><p class="kicker">Moment (Martin, ${dateJour(S.date).toLowerCase()})</p><div class="etats-boutons">
+        ${b('matin', `Matin (7${NB}h${NB}10)`, S.moment === 'matin')}${b('journee', `Journée (13${NB}h${NB}05)`, S.moment === 'journee')}${b('soir', `Soir (20${NB}h${NB}40)`, S.moment === 'soir')}${b('lendemain', 'Le lendemain', S.lendemain)}
+      </div></div>
+      <div class="etats-groupe"><p class="kicker">Situations</p><div class="etats-boutons">
+        ${b('verrou', 'Verrou', S.verrou)}${b('carte-crise', 'Carte de réglage des actions de crise', S.carteCrise)}
+      </div></div>
+      ${propres.length ? `<div class="etats-groupe"><p class="kicker">Cet écran</p><div class="etats-boutons">${propres.map(([k, l]) => b(k, l)).join('')}</div></div>` : ''}
+      <div class="etats-groupe"><div class="etats-boutons">${b('reset', 'Repartir des données de départ')}</div></div>
+    </div></div>`);
+    const f = panneau.querySelector('[data-a="etats-fermer"]');
+    if (f) f.focus();
+  }
+  function fermerEtats() { panneau.innerHTML = ''; if (btnEtats) btnEtats.focus({ preventScroll: true }); }
+  function appliquerEtat(k) {
+    S.ui.toast = null;
+    if (['matin', 'journee', 'soir'].includes(k)) { S.moment = k; rafraichir(); return; }
+    if (k === 'lendemain') {
+      if (!S.lendemain) {
+        const demain = '2026-12-18';
+        S.deps.forEach((d) => {
+          if (d.repartDemain) {
+            d.historique.unshift({ debut: d.depart, fin: S.date, jours: nbJours(d.depart, S.date) });
+            d.depart = demain;
+            d.repartDemain = false;
+            d.nouveauDepart = true;
+            S.fil.unshift({ date: demain, texte: `${d.nom}, 1 jour` }, { date: demain, texte: `Nouvelle date de départ : ${minuscule(d.nom)}` });
+          }
+        });
+        S.date = demain;
+        S.lendemain = true;
+        S.moment = 'matin';
+        S.jour = { matin: false, soir: false, pause: false, cartes: {} };
+      }
+      rafraichir();
+      return;
+    }
+    if (k === 'verrou') { S.verrou = true; aller('#verrou'); return; }
+    if (k === 'carte-crise') { S.carteCrise = true; delete S.jour.cartes['reglage-crise']; aller('#aujourdhui'); return; }
+    if (k === 'reset') { S = donneesDeDepart(); courant = null; if (location.hash === '#aujourdhui') naviguer(); else location.hash = '#aujourdhui'; return; }
+    if (k === 'appui-cours') { S.ui.appui = 'partiel'; rafraichir(); return; }
+    if (k === 'appui-seconde') { S.ui.appui = ''; S.ui.appuiSimule = true; rafraichir(); return; }
+    if (k === 'resume-dispo') { S.ui.resumeEtat = 'dispo'; rafraichir(); return; }
+    if (k === 'resume-limite') { S.ui.resumeEtat = 'limite'; rafraichir(); return; }
+    if (k === 'resume-echec') { S.ui.resumeEtat = 'echec'; rafraichir(); return; }
+    if (k === 'respirer-fin') { S.ui.respirerFini = true; rafraichir(); return; }
+    if (k === 'minuterie-fin') { S.ui.min = { duree: (S.ui.min && S.ui.min.duree) || 10, fini: true }; rafraichir(); }
+  }
+
+  /* ================= Délégation ================= */
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-a]');
+    if (!t) return;
+    const f = ACTIONS[t.dataset.a];
+    if (!f) return;
+    if (t.getAttribute('aria-disabled') === 'true' && t.dataset.a !== 'crise-choix' && t.dataset.a !== 'crise-enregistrer') { e.preventDefault(); return; }
+    e.preventDefault();
+    f(t.dataset, t, e);
+  });
+  if (btnEtats) btnEtats.addEventListener('click', () => (panneau.innerHTML ? fermerEtats() : ouvrirEtats()));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panneau.innerHTML) fermerEtats(); });
+  window.addEventListener('hashchange', naviguer);
+  naviguer();
+}());
