@@ -38,6 +38,7 @@
     globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z"/>'),
     soleil: svg('<path d="M3 19h18M7 15.5a5 5 0 0 1 10 0M12 5v2.5M5.6 8.1l1.6 1.6M18.4 8.1l-1.6 1.6"/>'),
     marches: svg('<path d="M3 19.5h5v-4.5h4.5v-4.5H17V6h4"/>'),
+    bac: svg('<path d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5"/><path d="M6 5h12l3 8.5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4.5z"/>'),
   };
   const ICO_CRISE = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.6c-2.9-2-4.4-3.6-4.4-5.4 0-1.4 1.1-2.5 2.4-2.5.9 0 1.6.4 2 1.1.4-.7 1.1-1.1 2-1.1 1.3 0 2.4 1.1 2.4 2.5 0 1.8-1.5 3.4-4.4 5.4z" fill="#FF5F4A"/><path d="M3 13.6h2.6c.7 0 1.4.2 2 .7l1.3 1.1h3.4a1.6 1.6 0 0 1 0 3.2H9" stroke="#FFFFFF" stroke-width="2"/><path d="M12.6 17.8l5.1-2.5a1.6 1.6 0 0 1 1.9 2.5l-4.6 3.1c-.7.5-1.5.7-2.3.7H3" stroke="#FFFFFF" stroke-width="2"/></svg>`;
   const ARCHE = (couleur = '#FF7865') => `<svg class="arche" aria-hidden="true" viewBox="0 0 300 200"><path d="M38 170a112 112 0 0 1 224 0" fill="none" stroke="${couleur}" stroke-width="33" stroke-linecap="round"/><path d="M85 170a65 65 0 0 1 130 0z" fill="${couleur}"/></svg>`;
@@ -62,9 +63,7 @@
   /* ================= Données (exemples.md) ================= */
   const TOUCHE = ['Estime de soi', 'Sécurité', 'Ambitions', 'Relations personnelles', 'Relations sexuelles'];
   const DEFAUTS = ['Égoïsme', 'Malhonnêteté', 'Recherche de soi', 'Peur'];
-  const PERIODES = ['Enfance', 'Adolescence', 'Jeune adulte', 'Adulte', 'Cette année'];
-  const INTENSITES = ['Légère', 'Moyenne', 'Forte'];
-  const r = (nom, pourquoi, touche, part, periode, intensite, traitee = false) => ({ nom, pourquoi, touche, part, periode, intensite, traitee, aCompleter: false });
+  const r = (nom, pourquoi, touche, part) => ({ nom, pourquoi, touche, part });
 
   function donneesDeDepart() {
     return {
@@ -98,33 +97,36 @@
       defautsPerso: ['Impatience'],
       inv: {
         ressentiments: [
-          r('Mon père (Réjean)', "Il ne venait jamais à mes matchs, il était au bar.", ['Estime de soi', 'Sécurité'], ['Égoïsme', 'Peur'], 'Enfance', 'Forte', true),
-          r('Ma sœur Isabelle', "Elle a dit à toute la famille que j'étais alcoolique, à Pâques.", ['Estime de soi', 'Relations personnelles'], ['Malhonnêteté', 'Recherche de soi'], 'Adulte', 'Moyenne', true),
-          r('Sophie (mon ex)', 'Elle est partie avec la maison et le chien.', ['Sécurité', 'Relations sexuelles', 'Ambitions'], ['Égoïsme', 'Malhonnêteté'], 'Adulte', 'Forte', true),
-          r('Le contremaître Dubé', "Il m'a enlevé le chantier de l'hôpital devant tout le monde.", ['Ambitions', 'Estime de soi'], ['Recherche de soi'], 'Cette année', 'Moyenne'),
-          r('Le syndic de la copropriété des Jardins-du-Parc', `Une amende pour le bruit du camion à 5${NB}h.`, ['Sécurité'], ['Égoïsme'], 'Cette année', 'Légère'),
-          r('Mon beau-frère Dany', 'Il rit de moi parce que je bois du Pepsi.', ['Estime de soi'], ['Peur'], 'Cette année', 'Légère'),
-          r("L'Agence du revenu du Canada", 'La vérification de 2023.', ['Sécurité', 'Ambitions'], ['Malhonnêteté'], 'Adulte', 'Moyenne'),
-          r('Le coach Gauthier', 'Il a mis Léa sur le banc tout le tournoi.', ['Relations personnelles'], ['Recherche de soi'], 'Cette année', 'Légère'),
-          r('Ma mère', 'Elle défendait toujours mon père.', ['Sécurité', 'Estime de soi'], ['Peur'], 'Enfance', 'Forte'),
-          r('Le juge Tremblay', 'Le permis suspendu un an.', ['Ambitions', 'Sécurité'], ['Égoïsme', 'Malhonnêteté'], 'Adulte', 'Forte'),
-          r('Mon ancien associé Luc Bisson', "Il a gardé les clients quand on s'est séparés.", ['Ambitions', 'Sécurité'], ['Égoïsme'], 'Adulte', 'Moyenne'),
-          r("Le voisin d'en haut", 'Il frappe au plafond quand je rentre tard.', ['Estime de soi'], ['Recherche de soi'], 'Cette année', 'Légère'),
-          r('La banque Laurentienne', 'Le refus du prêt pour le camion.', ['Ambitions'], ['Peur'], 'Cette année', 'Légère'),
-          { nom: 'Moi-même à 20 ans', pourquoi: "Tout ce que j'ai gâché.", touche: [], part: [], periode: null, intensite: null, traitee: false, aCompleter: true },
+          r('Mon père (Réjean)', "Il ne venait jamais à mes matchs, il était au bar.", ['Estime de soi', 'Sécurité'], ['Égoïsme', 'Peur']),
+          r('Ma sœur Isabelle', "Elle a dit à toute la famille que j'étais alcoolique, à Pâques.", ['Estime de soi', 'Relations personnelles'], ['Malhonnêteté', 'Recherche de soi']),
+          r('Sophie (mon ex)', 'Elle est partie avec la maison et le chien.', ['Sécurité', 'Relations sexuelles', 'Ambitions'], ['Égoïsme', 'Malhonnêteté']),
+          r('Le contremaître Dubé', "Il m'a enlevé le chantier de l'hôpital devant tout le monde.", ['Ambitions', 'Estime de soi'], ['Recherche de soi']),
+          r('Le syndic de la copropriété des Jardins-du-Parc', `Une amende pour le bruit du camion à 5${NB}h.`, ['Sécurité'], ['Égoïsme']),
+          r('Mon beau-frère Dany', 'Il rit de moi parce que je bois du Pepsi.', ['Estime de soi'], ['Peur']),
+          r("L'Agence du revenu du Canada", 'La vérification de 2023.', ['Sécurité', 'Ambitions'], ['Malhonnêteté']),
+          r('Le coach Gauthier', 'Il a mis Léa sur le banc tout le tournoi.', ['Relations personnelles'], ['Recherche de soi']),
+          r('Ma mère', 'Elle défendait toujours mon père.', ['Sécurité', 'Estime de soi'], []),
+          r('Le juge Tremblay', 'Le permis suspendu un an.', ['Ambitions', 'Sécurité'], []),
+          r('Mon ancien associé Luc Bisson', "Il a gardé les clients quand on s'est séparés.", ['Ambitions', 'Sécurité'], []),
+          r("Le voisin d'en haut", 'Il frappe au plafond quand je rentre tard.', ['Estime de soi'], []),
+          r('La banque Laurentienne', 'Le refus du prêt pour le camion.', ['Ambitions'], []),
         ],
         peurs: [
-          { texte: 'Finir seul comme mon père', part: ['Peur', 'Recherche de soi'], periode: 'Adulte', intensite: 'Forte' },
-          { texte: 'Que Léa ne me parle plus', part: ['Égoïsme', 'Peur'], periode: 'Cette année', intensite: 'Forte' },
-          { texte: 'Perdre ma licence de maître électricien', part: ['Malhonnêteté'], periode: 'Cette année', intensite: 'Moyenne' },
-          { texte: 'Retourner à la clinique de désintox', part: ['Peur'], periode: 'Cette année', intensite: 'Moyenne' },
+          { texte: 'Finir seul comme mon père', pourquoi: 'Sophie est partie, et Léa me parle à peine.', part: ['Peur', 'Recherche de soi'] },
+          { texte: 'Que Léa ne me parle plus', pourquoi: "Je l'ai déçue trop souvent.", part: ['Égoïsme', 'Peur'] },
+          { texte: 'Perdre ma licence de maître électricien', pourquoi: "Les chantiers que j'ai faits en lendemain de brosse.", part: ['Malhonnêteté'] },
+          { texte: 'Retourner à la clinique de désintox', pourquoi: "Le sevrage de l'hiver dernier.", part: ['Peur'] },
         ],
         torts: [
-          { nom: 'Sophie', texte: "J'ai vidé le compte joint pour le bar", part: [], periode: 'Adulte', intensite: 'Forte' },
-          { nom: 'Léa (ma fille)', texte: "Je ne suis pas allé à son spectacle de fin d'année", part: [], periode: 'Cette année', intensite: 'Forte' },
+          { nom: 'Sophie', texte: "J'ai vidé le compte joint pour le bar", part: [] },
+          { nom: 'Léa (ma fille)', texte: "Je ne suis pas allé à son spectacle de fin d'année", part: [] },
         ],
         relations: [],
       },
+      aRanger: [
+        { texte: 'Moi-même à 20 ans', date: '2026-12-16' },
+        { texte: 'Le party de Noël du chantier, en 2019', date: '2026-12-16' },
+      ],
       derniere: { ressentiments: '2026-12-16', peurs: '2026-12-13', torts: '2026-12-08', relations: null },
       notes: [
         { id: 1, etape: 4, date: '2026-12-09', texte: 'Lui demander si je mets Sophie dans les ressentiments ou dans les relations', aborder: true },
@@ -153,7 +155,7 @@
       relecture: ['', '', ''],
       attente: [],
       nomsAjoutes: [],
-      ui: { toast: null, origine: null, criseRetour: '#aujourdhui', sysRetour: '#aujourdhui', ordre: 'saisie', section: 'ressentiments' },
+      ui: { toast: null, origine: null, criseRetour: '#aujourdhui', sysRetour: '#aujourdhui', ordre: 'saisie', section: 'ressentiments', jet: [], nouvelles: [] },
     };
   }
   let S = donneesDeDepart();
@@ -169,9 +171,9 @@
     4: [
       "Je fais, par écrit, l'inventaire honnête de ma vie, sans me ménager et sans m'accabler.",
       "Le Gros Livre fait cet inventaire en colonnes, comme un commerçant qui compte son stock : voir ce qui est là, sans juger.",
-      "On commence par les ressentiments : envers qui, pourquoi, et ce que ça touche en soi.",
-      'Viennent ensuite les peurs, puis la conduite dans les relations, sexuelles comprises.',
-      "À chaque ligne, on cherche sa part. Pas pour se condamner : pour voir ce qu'on peut changer.",
+      "D'abord, on écrit tout, d'un jet : ceux contre qui on est en colère, puis ses peurs, puis sa conduite envers les autres. Quelques mots suffisent.",
+      'Ensuite, une colonne à la fois pour toute la liste : pourquoi, puis ce que ça touche en soi. Seul ou avec son parrain.',
+      "Pour finir, on met de côté les torts des autres et on cherche sa part. Pas pour se condamner : pour voir ce qu'on peut changer.",
     ],
     5: [
       `Je partage tout mon inventaire avec ${S.pn}, avec moi-même et avec une autre personne, sans rien garder.`,
@@ -183,24 +185,20 @@
   }[n]);
 
   const SECTIONS = {
-    ressentiments: { titre: 'Ressentiments', un: 'Nouveau ressentiment', ajouter: 'Ajouter un ressentiment', qs: ['nom', 'pourquoi', 'touche', 'part', 'periode', 'intensite'], ordres: true },
-    peurs: { titre: 'Peurs', un: 'Nouvelle peur', ajouter: 'Ajouter une peur', qs: ['peur', 'peurPourquoi', 'part', 'periode', 'intensite'], ordres: false },
-    torts: { titre: 'Torts causés', un: 'Nouveau tort causé', ajouter: 'Ajouter un tort causé', qs: ['nom', 'fait', 'part', 'periode', 'intensite'], ordres: true },
-    relations: { titre: 'Relations', un: 'Nouvelle entrée de relations', ajouter: 'Ajouter une entrée', qs: ['nom', 'part', 'jalousie', 'faute', 'place', 'periode', 'intensite'], ordres: true, vide: 'Ta conduite dans les relations, sexuelles comprises : envers qui, ta part, ce que tu aurais dû faire à la place.' },
+    ressentiments: { titre: 'Ressentiments', bouton: 'Ressentiment', dans: 'les ressentiments', tete: 'nom', cols: ['pourquoi', 'touche', 'part'], ordres: true },
+    peurs: { titre: 'Peurs', bouton: 'Peur', dans: 'les peurs', tete: 'texte', cols: ['peurPourquoi', 'part'], ordres: false },
+    torts: { titre: 'Torts causés', bouton: 'Tort causé', dans: 'les torts causés', tete: 'nom', cols: ['fait', 'part'], ordres: true },
+    relations: { titre: 'Relations', bouton: 'Relations', dans: 'les relations', tete: 'nom', cols: ['part', 'jalousie', 'faute', 'place'], ordres: true, vide: 'Ta conduite dans les relations, sexuelles comprises : envers qui, ta part, ce que tu aurais dû faire à la place.' },
   };
   const Q = {
-    nom: { type: 'nom', titre: 'Envers qui ?', aide: 'Une personne, un groupe ou une institution. Si le nom est déjà dans ton inventaire, choisis-le : les entrées seront reliées.', champ: 'nom' },
-    pourquoi: { type: 'texte', titre: 'Pourquoi ?', aide: "Ce qui s'est passé, en quelques mots.", champ: 'pourquoi' },
-    touche: { type: 'multi', titre: 'Ce que ça touche', aide: "Choisis tout ce qui s'applique.", champ: 'touche', options: () => TOUCHE },
-    part: { type: 'multi', titre: 'Ma part', aide: "Ta part n'est pas une faute à expier : c'est ce que tu peux changer.", champ: 'part', options: () => [...DEFAUTS, ...S.defautsPerso], ajout: true },
-    periode: { type: 'unique', titre: 'Période de vie', aide: "Quand c'est arrivé.", champ: 'periode', options: () => PERIODES },
-    intensite: { type: 'unique', titre: 'Intensité', aide: "Quand tu y penses aujourd'hui.", champ: 'intensite', options: () => INTENSITES },
-    peur: { type: 'texte', titre: 'Ma peur', aide: 'En quelques mots.', champ: 'texte' },
-    peurPourquoi: { type: 'texte', titre: "Pourquoi je l'ai ?", aide: 'Ce qui la nourrit.', champ: 'pourquoi' },
-    fait: { type: 'texte', titre: "Qu'ai-je fait ?", aide: 'Les faits, en quelques mots.', champ: 'texte' },
-    jalousie: { type: 'texte', titre: "Ai-je suscité de la jalousie, du soupçon ou de l'amertume ?", aide: 'En quelques mots.', champ: 'jalousie' },
-    faute: { type: 'texte', titre: 'Où étais-je en faute ?', aide: 'En quelques mots.', champ: 'faute' },
-    place: { type: 'texte', titre: "Qu'aurais-je dû faire à la place ?", aide: 'En quelques mots.', champ: 'place' },
+    pourquoi: { type: 'texte', titre: 'Pourquoi ?', court: 'Pourquoi', aide: "Ce qui s'est passé, en quelques mots.", champ: 'pourquoi' },
+    touche: { type: 'multi', titre: 'Ce que ça touche', court: 'Ce que ça touche', aide: "Choisis tout ce qui s'applique.", champ: 'touche', options: () => TOUCHE },
+    part: { type: 'multi', titre: 'Ma part', court: 'Ma part', aide: "Mets de côté ce que l'autre a fait. Ta part n'est pas une faute à expier : c'est ce que tu peux changer.", champ: 'part', options: () => [...DEFAUTS, ...S.defautsPerso], ajout: true },
+    peurPourquoi: { type: 'texte', titre: "Pourquoi je l'ai ?", court: "Pourquoi je l'ai", aide: 'Ce qui la nourrit.', champ: 'pourquoi' },
+    fait: { type: 'texte', titre: "Qu'ai-je fait ?", court: "Ce que j'ai fait", aide: 'Les faits, en quelques mots.', champ: 'texte' },
+    jalousie: { type: 'texte', titre: "Ai-je suscité de la jalousie, du soupçon ou de l'amertume ?", court: 'Jalousie, soupçon, amertume', aide: 'En quelques mots.', champ: 'jalousie' },
+    faute: { type: 'texte', titre: 'Où étais-je en faute ?', court: "Où j'étais en faute", aide: 'En quelques mots.', champ: 'faute' },
+    place: { type: 'texte', titre: "Qu'aurais-je dû faire à la place ?", court: "Ce que j'aurais dû faire", aide: 'En quelques mots.', champ: 'place' },
   };
 
   const ACTIONS_CRISE = {
@@ -261,12 +259,26 @@
     if ([30, 60, 90].includes(n)) return `${d.nom}, ${n} jours aujourd'hui.`;
     return '';
   }
-  function repere(s, sep = ' · ') {
+  const estVide = (x) => x === '' || x === null || x === undefined || (Array.isArray(x) && !x.length);
+  function repere(s) {
     const l = S.inv[s];
     if (!l.length) return "Aucune entrée pour l'instant";
-    const t = l.filter((e) => e.traitee).length;
-    return `${l.length}${NB}entrée${l.length > 1 ? 's' : ''} · ${t ? `${t}${NB}traitée${t > 1 ? 's' : ''}` : 'aucune traitée'}${sep}${sep === ' · ' ? 'dernière' : 'Dernière'} le ${dateCourte(S.derniere[s]).replace(' ', NB)}`;
+    return `${l.length}${NB}entrée${l.length > 1 ? 's' : ''} · dernière le ${dateCourte(S.derniere[s] || S.date).replace(' ', NB)}`;
   }
+  function compteCol(s, k) {
+    const l = S.inv[s];
+    const aVenir = l.filter((e) => estVide(e[Q[k].champ])).length;
+    return { aVenir, reponses: l.length - aVenir };
+  }
+  function libCol(s, k) {
+    const { aVenir, reponses } = compteCol(s, k);
+    const rep = reponses ? `${reponses}${NB}réponse${reponses > 1 ? 's' : ''}` : '';
+    const av = aVenir ? `${aVenir}${NB}à venir` : '';
+    return [rep, av].filter(Boolean).join(', ');
+  }
+  const prochaineCol = (s) => (S.inv[s].length ? SECTIONS[s].cols.find((k) => compteCol(s, k).aVenir) : undefined);
+  const libProchaine = (s) => { const k = prochaineCol(s); return k ? `${Q[k].court} : ${compteCol(s, k).aVenir}${NB}à${NB}venir` : ''; };
+  const teteDe = (s, e) => e[SECTIONS[s].tete];
   function tousLesNoms() {
     const n = [];
     ['ressentiments', 'torts', 'relations'].forEach((s) => S.inv[s].forEach((e) => e.nom && n.push(e.nom)));
@@ -292,7 +304,7 @@
     } else if (!vu('etape')) {
       c = S.etape === 5
         ? { cle: 'etape', kicker: `${ord(5)} étape · quelques minutes`, titre: 'Prépare ta 5<sup>e</sup> étape.', texte: 'La relecture, en trois questions, une à la fois.', action: 'Commencer', a: 'go', data: 'data-to="#relecture"' }
-        : { cle: 'etape', kicker: `${ord(4)} étape · quelques minutes par entrée`, titre: 'Une entrée de ton inventaire.', texte: 'Tu reprends où tu en étais, une question à la fois.', action: "Continuer l'inventaire", a: 'go', data: 'data-to="#inventaire"' };
+        : { cle: 'etape', kicker: `${ord(4)} étape · quelques minutes`, titre: 'Ton inventaire.', texte: 'Écris ce qui te vient, ou reprends une colonne là où tu en étais.', action: "Continuer l'inventaire", a: 'go', data: 'data-to="#inventaire"' };
     } else if (!vu('pensee')) {
       c = { cle: 'pensee', pensee: true };
     }
@@ -528,88 +540,155 @@
     ];
   }
   function rInventaire() {
+    const n = S.aRanger.length;
     return ecran(`${barre(btnFermer('fermer-etape'), `${ord(4)} étape`)}
       ${bandeau()}
       ${modes(4, 'pratiquer')}
-      <div class="entete"><h1 class="titre-q">L'inventaire</h1><p class="aide">Quelques minutes par entrée, une question à la fois. Rien ne presse.</p></div>
-      ${liste(Object.keys(SECTIONS).map((s) => rangee({ titre: SECTIONS[s].titre, sous: repere(s, '<br>'), a: 'ouvrir-section', data: `data-s="${s}"` })))}
+      <div class="entete"><h1 class="titre-q">L'inventaire</h1><p class="aide">D'abord tout écrire, d'un jet. Ensuite, une colonne à la fois. Rien ne presse.</p></div>
+      <button type="button" class="btn btn--principal" data-a="go" data-to="#inventaire-ecrire">${I.plume}Écrire</button>
+      ${n ? liste([rangee({ titre: 'À ranger', sous: `${n}${NB}élément${n > 1 ? 's' : ''} que tu n'as pas encore rangé${n > 1 ? 's' : ''}`, href: '#inventaire-a-ranger', ico: I.bac, classe: 'rangee--attente' })]) : ''}
+      ${liste(Object.keys(SECTIONS).map((s) => {
+        const p = libProchaine(s);
+        return rangee({ titre: SECTIONS[s].titre, sous: `${repere(s)}${p ? `<span class="rangee__suite">${p}</span>` : ''}`, a: 'ouvrir-section', data: `data-s="${s}"` });
+      }))}
       <h2 class="titre-groupe">Aussi dans cette étape</h2>
       ${liste(aussiEtape(4, [rangee({ titre: 'Ce qui revient', sous: 'Ce qui est touché, ta part, les noms', href: '#ce-qui-revient' })]))}
     `);
   }
-  const PERIODE_RANG = (p) => (p ? PERIODES.indexOf(p) : 99);
-  const INTENS_RANG = (p) => (p ? 2 - INTENSITES.indexOf(p) : 99);
+  function boutonsRanger(actif, titreId) {
+    return `<div class="ranger" role="group" aria-labelledby="${titreId || 'ranger-titre'}">
+      ${titreId ? '' : '<p class="ranger__titre" id="ranger-titre">Où ça va ?</p>'}
+      <div class="ranger__grille">${Object.keys(SECTIONS).map((s) => `<button type="button" class="btn btn--principal ranger__btn" data-a="ranger" data-s="${s}"${actif ? '' : ' aria-disabled="true"'}>${SECTIONS[s].bouton}</button>`).join('')}</div>
+    </div>`;
+  }
+  const libListe = (s) => (s === 'aRanger' ? 'À ranger' : SECTIONS[s].bouton);
+  function recentsHTML() {
+    const l = S.ui.jet || [];
+    if (!l.length) return '';
+    return `<h2 class="titre-groupe">Ce que tu viens d'écrire</h2>
+      <ul class="jet-liste">${l.slice().reverse().map((x) => `<li class="jet-item"><span class="jet-item__texte">${esc(x.texte)}</span><span class="etiquette">${libListe(x.s)}</span></li>`).join('')}</ul>`;
+  }
+  function rEcrire() {
+    return ecran(`${barre(lienRetour('#inventaire'), `${ord(4)} étape`)}
+      <section class="question">
+        <p class="kicker">Écrire d'un jet</p>
+        <h1 class="titre-q"><label for="champ-nom">Écris ce qui te vient</label></h1>
+        <p class="aide" id="champ-nom-aide">Un nom, une peur : quelques mots suffisent. Le Gros Livre commence par ceux contre qui tu es en colère, puis tes peurs, puis ta conduite envers les autres.</p>
+        ${champNom()}
+        ${boutonsRanger(false)}
+        ${secondaires(btnTexte('Je ne sais pas encore', 'jet-a-ranger'))}
+        <p class="astuce jet-annonce" id="astuce" aria-live="polite"></p>
+        <p class="aide">Des pistes : ta famille, ton travail, tes amours, l'argent, l'école, la justice, les institutions.</p>
+        <div class="jet-recents" id="jet-recents">${recentsHTML()}</div>
+        <button type="button" class="btn btn--second" data-a="jet-terminer">Terminer</button>
+      </section>`);
+  }
+  function rARanger() {
+    const R = S.ui.ranger || (S.ui.ranger = { idx: 0, pos: 0 });
+    const tete = barre(lienRetour('#inventaire'), `${ord(4)} étape`);
+    const x = S.aRanger[R.idx];
+    if (!x) {
+      return ecran(`${tete}<section class="question">
+        <p class="kicker">À ranger</p>
+        <div class="encart"><h1 class="encart__titre">Rien à ranger pour l'instant.</h1></div>
+        <button type="button" class="btn btn--principal" data-a="go" data-to="#inventaire">Revenir à l'inventaire</button>
+      </section>`);
+    }
+    const total = R.pos + S.aRanger.length - R.idx;
+    return ecran(`${tete}<section class="question">
+      ${bandeau()}
+      <p class="kicker">À ranger · ${R.pos + 1} sur ${total}</p>
+      <div class="encart encart--element"><p class="encart__titre">${esc(x.texte)}</p><p class="aide">Écrit le ${dateCourte(x.date)}</p></div>
+      <h1 class="titre-q" id="q-titre">Où ça va ?</h1>
+      <p class="aide">Choisis la liste. Si tu hésites, garde-le pour en parler avec ton parrain.</p>
+      ${boutonsRanger(true, 'q-titre')}
+      ${secondaires(btnTexte('Plus tard', 'go', 'data-to="#inventaire"'), btnTexte('Je ne sais pas encore', 'ranger-garder'))}
+    </section>`);
+  }
   function trier(l, ordre) {
     const x = l.map((e, i) => ({ e, i }));
     const cmp = {
       saisie: () => 0,
       nom: (a, b) => (a.e.nom || a.e.texte || '').localeCompare(b.e.nom || b.e.texte || '', 'fr', { sensitivity: 'base' }),
-      periode: (a, b) => PERIODE_RANG(a.e.periode) - PERIODE_RANG(b.e.periode),
       defaut: (a, b) => ((a.e.part && a.e.part[0]) || '~').localeCompare((b.e.part && b.e.part[0]) || '~', 'fr'),
-      intensite: (a, b) => INTENS_RANG(a.e.intensite) - INTENS_RANG(b.e.intensite),
     }[ordre] || (() => 0);
     return x.sort((a, b) => cmp(a, b) || a.i - b.i);
   }
-  function entreeHTML(s, e, i) {
-    const nom = s === 'peurs' ? e.texte : e.nom;
-    const texte = s === 'peurs' ? (e.part || []).map(minuscule).join(', ') : (s === 'torts' ? e.texte : e.pourquoi);
-    const tags = [
-      e.aCompleter ? `<span class="etiquette etiquette--completer">${I.crayon}À compléter</span>` : '',
-      e.traitee ? `<span class="etiquette">${I.check}Traitée</span>` : '',
-      e.periode ? `<span class="etiquette">${e.periode}</span>` : '',
-      e.intensite ? `<span class="etiquette">Intensité ${minuscule(e.intensite)}</span>` : '',
-    ].filter(Boolean).join('');
-    const nouvelle = S.ui.nouvelle && S.ui.nouvelle.s === s && S.ui.nouvelle.i === i;
-    return `<li class="entree${nouvelle ? ' entree--nouvelle' : ''}"><p class="entree__nom">${esc(nom || 'Sans nom')}</p>${texte ? `<p class="entree__texte">${esc(texte)}</p>` : ''}${tags ? `<div class="etiquettes">${tags}</div>` : ''}</li>`;
+  function entreeHTML(s, e) {
+    const kTexte = SECTIONS[s].cols.find((k) => Q[k].type === 'texte');
+    const texte = kTexte ? e[Q[kTexte].champ] : '';
+    const tags = (e.part || []).map((p) => `<span class="etiquette">${esc(p)}</span>`).join('');
+    const nouvelle = (S.ui.nouvelles || []).includes(e);
+    return `<li class="entree${nouvelle ? ' entree--nouvelle' : ''}"><p class="entree__nom">${esc(teteDe(s, e) || 'Sans nom')}</p>${texte ? `<p class="entree__texte">${esc(texte)}</p>` : ''}${tags ? `<div class="etiquettes">${tags}</div>` : ''}</li>`;
   }
   function rSection() {
     const s = S.ui.section || 'ressentiments';
     const SEC = SECTIONS[s];
     const l = S.inv[s];
-    const ordres = [['saisie', 'Ordre de saisie'], ['nom', 'Par nom'], ['periode', 'Par période de vie'], ['defaut', 'Par défaut'], ['intensite', 'Par intensité']].filter(([k]) => SEC.ordres || k !== 'nom');
+    const ordres = [['saisie', 'Ordre de saisie'], ['nom', 'Par nom'], ['defaut', 'Par défaut']].filter(([k]) => SEC.ordres || k !== 'nom');
     const ordre = S.ui.ordre || 'saisie';
+    const k = prochaineCol(s);
+    const ecrire = `<button type="button" class="btn btn--second" data-a="go" data-to="#inventaire-ecrire">${I.plume}Écrire</button>`;
+    const corps = l.length
+      ? `${k ? `<article class="carte carte--colonne" aria-labelledby="pc-titre"><p class="carte__kicker">Prochaine colonne</p><h2 class="carte__titre" id="pc-titre">${libProchaine(s)}</h2><button type="button" class="btn btn--principal" data-a="ouvrir-colonne" data-k="${k}">Continuer</button></article>` : ''}
+        <div class="groupe-tete"><h2 class="titre-groupe">Une colonne à la fois</h2><p class="groupe-tete__aide">Une question pour toute la liste, une entrée après l'autre. Le Gros Livre garde ta part pour la fin.</p></div>
+        ${liste(SEC.cols.map((c) => rangee({ titre: Q[c].titre, sous: libCol(s, c), a: 'ouvrir-colonne', data: `data-k="${c}"` })))}
+        <h2 class="titre-groupe">La liste</h2>
+        <div class="ordres" role="radiogroup" aria-label="Ordre de la liste">${ordres.map(([o, lib]) => `<button type="button" class="ordre" role="radio" aria-checked="${o === ordre}" data-a="ordre" data-k="${o}">${lib}</button>`).join('')}</div>
+        <ol class="entrees" aria-label="${SEC.titre}">${trier(l, ordre).map(({ e }) => entreeHTML(s, e)).join('')}</ol>
+        ${ecrire}`
+      : `<div class="encart"><p class="encart__titre">Aucune entrée pour l'instant.</p>${SEC.vide ? `<p class="aide">${SEC.vide}</p>` : ''}</div>${ecrire}`;
     return ecran(`${barre(lienRetour('#inventaire'), `${ord(4)} étape`)}
       ${bandeau()}
       <div class="entete"><p class="kicker">Inventaire</p><h1 class="titre-q">${SEC.titre}</h1><p class="aide">${repere(s)}</p></div>
-      <button type="button" class="btn btn--principal" data-a="ajouter-entree" data-s="${s}">${I.plus}${SEC.ajouter}</button>
-      ${l.length ? `<div class="ordres" role="radiogroup" aria-label="Ordre de la liste">${ordres.map(([k, lib]) => `<button type="button" class="ordre" role="radio" aria-checked="${k === ordre}" data-a="ordre" data-k="${k}">${lib}</button>`).join('')}</div>
-        <ol class="entrees" aria-label="${SEC.titre}">${trier(l, ordre).map(({ e, i }) => entreeHTML(s, e, i)).join('')}</ol>`
-        : `<div class="encart"><p class="encart__titre">Aucune entrée pour l'instant.</p>${SEC.vide ? `<p class="aide">${SEC.vide}</p>` : ''}</div>`}
+      ${corps}
       ${s === 'relations' ? liste([rangee({ titre: 'Ce que je veux pour mes relations', sous: 'Un texte libre, à part des entrées', href: '#relations-souhaits' })]) : ''}
     `);
   }
-  function rEntree() {
-    if (!S.ui.entree) S.ui.entree = { s: 'ressentiments', idx: null, q: 0, tmp: {} };
-    const E = S.ui.entree;
-    const SEC = SECTIONS[E.s];
-    const Qd = Q[SEC.qs[E.q]];
-    const entree = E.idx !== null ? S.inv[E.s][E.idx] : null;
-    const val = entree ? entree[Qd.champ] : undefined;
-    let corps = '';
-    if (Qd.type === 'nom') {
-      corps = `<h1 class="titre-q"><label for="champ-nom">${Qd.titre}</label></h1><p class="aide" id="champ-nom-aide">${Qd.aide}</p>${champNom('champ-nom', val || '')}
-        <button type="button" class="btn btn--principal" data-a="entree-continuer">Continuer</button>`;
-    } else if (Qd.type === 'texte') {
-      corps = `<h1 class="titre-q"><label for="champ">${Qd.titre}</label></h1><p class="aide">${Qd.aide}</p><textarea class="champ" id="champ" rows="3">${esc(val || '')}</textarea>
-        <button type="button" class="btn btn--principal" data-a="entree-continuer">Continuer</button>`;
-    } else if (Qd.type === 'multi') {
-      const choisis = E.tmp[Qd.champ] || (Array.isArray(val) ? val : []);
-      E.tmp[Qd.champ] = [...choisis];
-      corps = `<h1 class="titre-q" id="q-titre">${Qd.titre}</h1><p class="aide">${Qd.aide}${Qd.ajout ? '' : ''}</p>
-        <div class="choix-liste" role="group" aria-labelledby="q-titre">${Qd.options().map((o) => `<button type="button" class="choix" data-a="entree-multi" data-v="${esc(o)}" aria-pressed="${choisis.includes(o)}"><span>${o}</span><span class="choix__marque" aria-hidden="true">${I.check}</span></button>`).join('')}</div>
-        ${Qd.ajout ? (S.ui.ajoutDefaut
-          ? `<div class="champ-bloc"><label class="champ-libelle" for="champ-defaut">Nouveau défaut</label><input class="champ" id="champ-defaut" type="text" autocomplete="off"></div><button type="button" class="btn btn--second" data-a="defaut-ajouter">${I.plus}Ajouter ce défaut</button>`
-          : `<button type="button" class="btn btn--second" data-a="defaut-ouvrir">${I.plus}Ajouter un défaut</button>`) : ''}
-        <button type="button" class="btn btn--principal" data-a="entree-continuer">Continuer</button>`;
-    } else {
-      corps = `<h1 class="titre-q" id="q-titre">${Qd.titre}</h1><p class="aide">${Qd.aide}</p>
-        <div class="choix-liste" role="radiogroup" aria-labelledby="q-titre">${Qd.options().map((o) => `<button type="button" class="choix" role="radio" aria-checked="${val === o}" data-a="entree-unique" data-v="${esc(o)}"><span>${o}</span><span class="choix__marque" aria-hidden="true">${I.check}</span></button>`).join('')}</div>`;
+  function initColonne(s, k) {
+    const l = S.inv[s];
+    let ids = l.map((_, i) => i).filter((i) => estVide(l[i][Q[k].champ]));
+    if (!ids.length) ids = l.map((_, i) => i);
+    return { s, k, ids, pos: 0, tmp: null };
+  }
+  function rColonne() {
+    if (!S.ui.colonne) { const s0 = S.ui.section || 'ressentiments'; S.ui.colonne = initColonne(s0, prochaineCol(s0) || SECTIONS[s0].cols[0]); }
+    const C = S.ui.colonne;
+    const SEC = SECTIONS[C.s];
+    const q = Q[C.k];
+    const e = S.inv[C.s][C.ids[C.pos]];
+    if (!e) {
+      return ecran(`${barre(lienRetour('#inventaire-section'), SEC.titre)}<section class="question">
+        <p class="kicker">${q.court}</p>
+        <div class="encart"><h1 class="encart__titre">Aucune entrée pour l'instant.</h1></div>
+        <button type="button" class="btn btn--principal" data-a="go" data-to="#inventaire-section">Revenir à la liste</button>
+      </section>`);
     }
-    return ecran(`${barre(btnRetour('entree-retour'), SEC.titre)}
+    const val = e[q.champ];
+    const avant = SEC.cols.slice(0, SEC.cols.indexOf(C.k)).map((c) => {
+      const x = e[Q[c].champ];
+      if (estVide(x)) return '';
+      return Array.isArray(x) ? `<p class="encart__ligne">${Q[c].court} : ${esc(x.map(minuscule).join(', '))}</p>` : `<p class="encart__ligne">${esc(x)}</p>`;
+    }).join('');
+    let corps;
+    if (q.type === 'texte') {
+      corps = `<h1 class="titre-q"><label for="champ">${q.titre}</label></h1><p class="aide">${q.aide}</p>
+        <textarea class="champ" id="champ" rows="3" aria-describedby="col-entree">${esc(val || '')}</textarea>`;
+    } else {
+      if (!C.tmp) C.tmp = Array.isArray(val) ? [...val] : [];
+      corps = `<h1 class="titre-q" id="q-titre">${q.titre}</h1><p class="aide">${q.aide}</p>
+        <div class="choix-liste" role="group" aria-labelledby="q-titre" aria-describedby="col-entree">${q.options().map((o) => `<button type="button" class="choix" data-a="col-multi" data-v="${esc(o)}" aria-pressed="${C.tmp.includes(o)}"><span>${o}</span><span class="choix__marque" aria-hidden="true">${I.check}</span></button>`).join('')}</div>
+        ${q.ajout ? (S.ui.ajoutDefaut
+          ? `<div class="champ-bloc"><label class="champ-libelle" for="champ-defaut">Nouveau défaut</label><input class="champ" id="champ-defaut" type="text" autocomplete="off"></div><button type="button" class="btn btn--second" data-a="defaut-ajouter">${I.plus}Ajouter ce défaut</button>`
+          : `<button type="button" class="btn btn--second" data-a="defaut-ouvrir">${I.plus}Ajouter un défaut</button>`) : ''}`;
+    }
+    return ecran(`${barre(btnRetour('col-retour'), SEC.titre)}
       <section class="question">
-        <p class="kicker">${SEC.un} · ${E.q + 1} sur ${SEC.qs.length}</p>
+        <p class="kicker">${q.court} · ${C.pos + 1} sur ${C.ids.length}</p>
+        <div class="encart encart--element" id="col-entree"><p class="encart__titre">${esc(teteDe(C.s, e))}</p>${avant}</div>
         ${corps}
-        ${secondaires(btnTexte('Plus tard', 'entree-plus-tard'), btnTexte('Passer', 'entree-passer'))}
+        <button type="button" class="btn btn--principal" data-a="col-continuer">Continuer</button>
+        ${secondaires(btnTexte('Plus tard', 'col-plus-tard'), btnTexte('Passer', 'col-passer'))}
       </section>`);
   }
 
@@ -703,7 +782,7 @@
     return ecran(`${tete}<section class="question">
       <p class="kicker">Résumé</p>
       <h1 class="titre-q">Tout ton inventaire, dans un PDF</h1>
-      <p class="aide">Chaque section, chaque entrée, traitée ou non, dans l'ordre où tu l'as écrite. Rien n'est trié, rien n'est laissé de côté.</p>
+      <p class="aide">Chaque liste, chaque entrée avec ses colonnes, dans l'ordre où tu l'as écrite. Rien n'est trié, rien n'est laissé de côté.</p>
       <div class="encart"><p class="encart__titre">À qui le montrer</p><p class="aide">À la personne avec qui tu fais ta ${ord(5)} étape, souvent ton parrain. Le fichier porte le titre « Inventaire » et la date, sans nom ni logo.</p></div>
       ${ecouter()}
       <button type="button" class="btn btn--principal" data-a="produire-pdf">${I.doc}Produire le PDF</button>
@@ -945,10 +1024,8 @@
     const bloc = (titre, l, f) => `<h2>${titre}</h2>${l.length ? `<ol>${l.map(f).join('')}</ol>` : '<p>Aucune entrée.</p>'}`;
     return `<article class="doc" aria-label="Aperçu du document">
       <h1>Inventaire</h1><p>${dateLongue(S.date)}</p>
-      ${bloc('Ressentiments', S.inv.ressentiments, (e) => `<li><h3>${v(e.nom)}</h3><dl>${ligne('Pourquoi', e.pourquoi)}${ligne('Ce que ça touche', e.touche)}${ligne('Ma part', e.part)}${ligne('Période de vie', e.periode && minuscule(e.periode))}${ligne('Intensité', e.intensite && minuscule(e.intensite))}${ligne('Traitée', e.traitee ? 'oui' : 'non')}</dl></li>`)}
-      ${bloc('Peurs', S.inv.peurs, (e) => `<li><h3>${v(e.texte)}</h3><dl>${ligne('Ma part', e.part)}${ligne('Période de vie', e.periode && minuscule(e.periode))}${ligne('Intensité', e.intensite && minuscule(e.intensite))}</dl></li>`)}
-      ${bloc('Torts causés', S.inv.torts, (e) => `<li><h3>${v(e.nom)}</h3><dl>${ligne("Ce que j'ai fait", e.texte)}${ligne('Période de vie', e.periode && minuscule(e.periode))}${ligne('Intensité', e.intensite && minuscule(e.intensite))}</dl></li>`)}
-      ${bloc('Relations', S.inv.relations, (e) => `<li><h3>${v(e.nom)}</h3></li>`)}
+      ${Object.keys(SECTIONS).map((k) => bloc(SECTIONS[k].titre, S.inv[k], (e) => `<li><h3>${v(teteDe(k, e))}</h3><dl>${SECTIONS[k].cols.map((c) => ligne(Q[c].court, e[Q[c].champ])).join('')}</dl></li>`)).join('')}
+      ${S.aRanger.length ? `<h2>Pas encore rangé</h2><ol>${S.aRanger.map((x) => `<li><h3>${esc(x.texte)}</h3></li>`).join('')}</ol>` : ''}
       <h2>Ce que je veux pour mes relations</h2><p>${S.souhaitsRelations ? esc(S.souhaitsRelations) : 'Rien d\'écrit.'}</p>
     </article>`;
   }
@@ -1063,7 +1140,9 @@
     'etape-5-decouvrir': ['plein', () => rDecouvrir(5), '5e étape'],
     inventaire: ['plein', rInventaire, 'Inventaire'],
     'inventaire-section': ['plein', rSection, 'Inventaire'],
-    'inventaire-entree': ['plein', rEntree, 'Inventaire'],
+    'inventaire-ecrire': ['plein', rEcrire, 'Écrire d\'un jet'],
+    'inventaire-a-ranger': ['plein', rARanger, 'À ranger'],
+    'inventaire-colonne': ['plein', rColonne, 'Inventaire'],
     notes: ['plein', rNotes, 'Notes de parrainage'],
     'passage-etape': ['plein', rPassage, "Changer d'étape"],
     relecture: ['plein', rRelecture, '5e étape'],
@@ -1114,7 +1193,9 @@
       if (!S.ui.depuisCarte) S.ui.reglageRetour = '#moi';
       S.ui.depuisCarte = false;
     }
-    if (nom === 'inventaire-section' && p !== 'inventaire-entree' && p !== 'inventaire-section') S.ui.nouvelle = null;
+    if (nom === 'inventaire-ecrire' && p !== 'inventaire-ecrire') { S.ui.jet = []; S.ui.nouvelles = []; }
+    if (nom === 'inventaire-a-ranger' && p !== 'inventaire-a-ranger') S.ui.ranger = { idx: 0, pos: 0 };
+    if (!nom.startsWith('inventaire')) S.ui.nouvelles = [];
     if (nom === 'resume' && p !== 'resume') S.ui.resumeEtat = null;
     if (nom === 'verrou') S.ui.bio = false;
   }
@@ -1232,7 +1313,14 @@
     const noms = tousLesNoms().filter((n) => { const k = norm(n); return k.startsWith(q) || k.split(/[\s'’()-]+/).some((w) => w.startsWith(q)); }).slice(0, 5);
     zone.innerHTML = typo(noms.map((n) => { const c = compteNom(n); return `<button type="button" class="proposition" data-a="choisir-nom" data-v="${esc(n)}">${I.personne}<span>${esc(n)}</span><span class="proposition__sous" aria-hidden="true">${c ? `${c}${NB}entrée${c > 1 ? 's' : ''}` : ''}</span></button>`; }).join(''));
   }
-  document.addEventListener('input', (e) => { if (e.target.id === 'champ-nom') majPropositions(); });
+  function majRangement() {
+    const c = document.getElementById('champ-nom');
+    if (!c || courant.nom !== 'inventaire-ecrire') return;
+    const vide = !c.value.trim();
+    app.querySelectorAll('[data-a="ranger"]').forEach((b) => b.setAttribute('aria-disabled', String(vide)));
+  }
+  document.addEventListener('input', (e) => { if (e.target.id === 'champ-nom') { majPropositions(); majRangement(); } });
+  document.addEventListener('mousedown', (e) => { if (courant && courant.nom === 'inventaire-ecrire' && e.target.closest('[data-a="ranger"], [data-a="jet-a-ranger"]')) e.preventDefault(); });
 
   /* ================= Actions ================= */
   const ACTIONS = {
@@ -1297,7 +1385,7 @@
       S.ui.reparation = { nom: existant || nom };
       aller('#nuisance');
     },
-    'choisir-nom': (d) => { const c = document.getElementById('champ-nom'); if (c) { c.value = d.v; c.focus(); } document.getElementById('propositions').innerHTML = ''; },
+    'choisir-nom': (d) => { const c = document.getElementById('champ-nom'); if (c) { c.value = d.v; c.focus(); } document.getElementById('propositions').innerHTML = ''; majRangement(); },
     nuisance: (d) => {
       if (d.v === 'non') { aller('#plan-reparation'); return; }
       const nom = S.ui.reparation ? S.ui.reparation.nom : 'Le contremaître Dubé';
@@ -1325,40 +1413,49 @@
     },
     'ouvrir-section': (d) => { S.ui.section = d.s; S.ui.ordre = 'saisie'; aller('#inventaire-section'); },
     ordre: (d) => { S.ui.ordre = d.k; rafraichir(); },
-    'ajouter-entree': (d) => { S.ui.entree = { s: d.s, idx: null, q: 0, tmp: {} }; S.ui.ajoutDefaut = false; aller('#inventaire-entree'); },
-    'entree-continuer': () => {
-      const E = S.ui.entree;
-      const Qd = Q[SECTIONS[E.s].qs[E.q]];
-      let v;
-      if (Qd.type === 'nom') v = valeur('champ-nom');
-      else if (Qd.type === 'texte') v = valeur('champ');
-      else v = E.tmp[Qd.champ] || [];
-      sauverReponse(Qd.champ, v, Qd.type === 'nom');
-      avancerEntree();
+    ranger: (d) => {
+      if (courant.nom === 'inventaire-a-ranger') { rangerElement(d.s); return; }
+      const texte = valeur('champ-nom');
+      if (!texte) { astuce("Écris d'abord quelques mots."); return; }
+      const e = ajouterEntree(d.s, texte, S.date);
+      const c = SECTIONS[d.s].tete === 'nom' ? compteNom(e.nom) : 0;
+      S.ui.jet.push({ s: d.s, texte: teteDe(d.s, e) });
+      majJet(c > 1 ? `«${NB}${e.nom}${NB}» a maintenant ${c}${NB}entrées.` : `Rangé dans ${SECTIONS[d.s].dans}.`);
     },
-    'entree-unique': (d) => { const E = S.ui.entree; sauverReponse(Q[SECTIONS[E.s].qs[E.q]].champ, d.v); avancerEntree(); },
-    'entree-multi': (d, el) => {
-      const E = S.ui.entree;
-      const k = Q[SECTIONS[E.s].qs[E.q]].champ;
-      const l = E.tmp[k] || [];
+    'jet-a-ranger': () => {
+      const texte = valeur('champ-nom');
+      if (!texte) { astuce("Écris d'abord quelques mots."); return; }
+      S.aRanger.push({ texte, date: S.date });
+      S.ui.jet.push({ s: 'aRanger', texte });
+      majJet(`Gardé dans «${NB}À ranger${NB}».`);
+    },
+    'jet-terminer': () => { const n = S.ui.jet.length; finir(n ? `${n}${NB}ajout${n > 1 ? 's' : ''} dans ton inventaire.` : '', '#inventaire'); },
+    'ranger-garder': () => { const R = S.ui.ranger; R.idx += 1; R.pos += 1; suiteRanger(''); },
+    'ouvrir-colonne': (d) => { S.ui.colonne = initColonne(S.ui.section || 'ressentiments', d.k); S.ui.ajoutDefaut = false; aller('#inventaire-colonne'); },
+    'col-multi': (d, el) => {
+      const C = S.ui.colonne;
+      const l = C.tmp || (C.tmp = []);
       const i = l.indexOf(d.v);
       if (i >= 0) l.splice(i, 1); else l.push(d.v);
-      E.tmp[k] = l;
       el.setAttribute('aria-pressed', String(i < 0));
     },
     'defaut-ouvrir': () => { S.ui.ajoutDefaut = true; rafraichir(); const c = document.getElementById('champ-defaut'); if (c) c.focus(); },
     'defaut-ajouter': () => {
       const v = valeur('champ-defaut');
       S.ui.ajoutDefaut = false;
-      if (v && !S.defautsPerso.concat(DEFAUTS).some((x) => norm(x) === norm(v))) { S.defautsPerso.push(v); const E = S.ui.entree; (E.tmp.part = E.tmp.part || []).push(v); }
+      if (v && !S.defautsPerso.concat(DEFAUTS).some((x) => norm(x) === norm(v))) { S.defautsPerso.push(v); const C = S.ui.colonne; (C.tmp = C.tmp || []).push(v); }
       rafraichir();
     },
-    'entree-passer': () => avancerEntree(),
-    'entree-plus-tard': () => {
-      const E = S.ui.entree;
-      if (E.idx !== null) { S.inv[E.s][E.idx].aCompleter = true; S.ui.nouvelle = { s: E.s, i: E.idx }; finir('Entrée gardée, marquée « à compléter ». Elle reprendra à la première question sans réponse.', '#inventaire-section'); } else aller('#inventaire-section');
+    'col-continuer': () => {
+      const C = S.ui.colonne;
+      const q = Q[C.k];
+      const e = S.inv[C.s][C.ids[C.pos]];
+      if (e) e[q.champ] = q.type === 'texte' ? valeur('champ') : [...(C.tmp || [])];
+      avancerColonne();
     },
-    'entree-retour': () => { const E = S.ui.entree; if (E.q > 0) { E.q -= 1; S.ui.ajoutDefaut = false; rendre(true); } else aller('#inventaire-section'); },
+    'col-passer': () => avancerColonne(),
+    'col-plus-tard': () => { const C = S.ui.colonne; S.ui.colonne = null; finir(messageColonne(C), '#inventaire-section'); },
+    'col-retour': () => { const C = S.ui.colonne; if (C.pos > 0) { C.pos -= 1; C.tmp = null; S.ui.ajoutDefaut = false; rendre(true); } else aller('#inventaire-section'); },
 
     'ouvrir-notes': (d) => { S.ui.notesEtape = Number(d.n); S.ui.noteNouvelle = null; aller('#notes'); },
     'note-ouvrir': () => { S.ui.noteAjout = true; S.ui.noteAborder = false; rendre(true); },
@@ -1436,34 +1533,56 @@
     etat: (d) => { fermerEtats(); appliquerEtat(d.k); },
   };
 
-  function sauverReponse(champ, v, estNom) {
-    const E = S.ui.entree;
-    const vide = v === '' || v === null || v === undefined || (Array.isArray(v) && !v.length);
-    if (E.idx === null) {
-      if (vide) return;
-      const base = { nom: '', pourquoi: '', texte: '', touche: [], part: [], periode: null, intensite: null, traitee: false, aCompleter: true };
-      S.inv[E.s].push(base);
-      E.idx = S.inv[E.s].length - 1;
-      S.derniere[E.s] = S.date;
-    }
-    let val = v;
-    if (estNom && v) { const ex = tousLesNoms().find((n) => norm(n) === norm(v)); if (ex) val = ex; }
-    S.inv[E.s][E.idx][champ] = Array.isArray(val) ? [...val] : val;
+  function ajouterEntree(s, texte, date) {
+    const SEC = SECTIONS[s];
+    let t = texte;
+    if (SEC.tete === 'nom') { const ex = tousLesNoms().find((n) => norm(n) === norm(t)); if (ex) t = ex; }
+    const e = { [SEC.tete]: t };
+    SEC.cols.forEach((k) => { e[Q[k].champ] = Q[k].type === 'multi' ? [] : ''; });
+    S.inv[s].push(e);
+    S.ui.nouvelles.push(e);
+    if (!S.derniere[s] || S.derniere[s] < date) S.derniere[s] = date;
+    return e;
   }
-  function avancerEntree() {
-    const E = S.ui.entree;
-    const SEC = SECTIONS[E.s];
-    E.q += 1;
+  function majJet(msg) {
+    const c = document.getElementById('champ-nom');
+    if (c) { c.value = ''; c.focus(); }
+    const p = document.getElementById('propositions');
+    if (p) p.innerHTML = '';
+    majRangement();
+    const a = document.getElementById('astuce');
+    if (a) { a.textContent = ''; setTimeout(() => { a.textContent = msg; }, 60); }
+    const r = document.getElementById('jet-recents');
+    if (r) r.innerHTML = typo(recentsHTML());
+  }
+  function rangerElement(s) {
+    const R = S.ui.ranger;
+    const x = R && S.aRanger[R.idx];
+    if (!x) return;
+    const e = ajouterEntree(s, x.texte, x.date);
+    S.aRanger.splice(R.idx, 1);
+    R.pos += 1;
+    suiteRanger(`«${NB}${esc(teteDe(s, e))}${NB}» est rangé dans ${SECTIONS[s].dans}.`);
+  }
+  function suiteRanger(msg) {
+    const R = S.ui.ranger;
+    if (R.idx < S.aRanger.length) { if (msg) toastIci(msg); else S.ui.toast = null; rendre(true); return; }
+    S.ui.ranger = null;
+    finir(S.aRanger.length ? '' : 'Tout est rangé.', '#inventaire');
+  }
+  function messageColonne(C) {
+    const { aVenir } = compteCol(C.s, C.k);
+    const nomCol = Q[C.k].court;
+    return aVenir ? `Colonne « ${nomCol} » : ${aVenir}${NB}à venir.` : `Colonne « ${nomCol} » : une réponse pour chaque entrée.`;
+  }
+  function avancerColonne() {
+    const C = S.ui.colonne;
+    C.pos += 1;
+    C.tmp = null;
     S.ui.ajoutDefaut = false;
-    if (E.q < SEC.qs.length) { rendre(true); return; }
-    if (E.idx === null) { aller('#inventaire-section'); return; }
-    const e = S.inv[E.s][E.idx];
-    e.aCompleter = SEC.qs.some((k) => { const x = e[Q[k].champ]; return x === '' || x === null || x === undefined || (Array.isArray(x) && !x.length); });
-    S.ui.nouvelle = { s: E.s, i: E.idx };
-    const c = e.nom ? compteNom(e.nom) : 0;
-    const msg = c > 1 ? `Entrée ajoutée. « ${esc(e.nom)} » a maintenant ${c}${NB}entrées.` : `Entrée ajoutée aux ${minuscule(SEC.titre)}.`;
-    S.ui.entree = null;
-    finir(e.aCompleter ? `${msg} Quelques questions restent sans réponse : elle est marquée « à compléter ».` : msg, '#inventaire-section');
+    if (C.pos < C.ids.length) { rendre(true); return; }
+    S.ui.colonne = null;
+    finir(messageColonne(C), '#inventaire-section');
   }
 
   /* ================= États du prototype ================= */
@@ -1472,6 +1591,8 @@
     resume: [['resume-dispo', 'Résumé disponible'], ['resume-limite', 'Limite du mois'], ['resume-echec', 'Échec de production']],
     'crise-respirer': [['respirer-fin', 'Fin de la minute']],
     'crise-minuterie': [['minuterie-fin', 'Minuterie terminée']],
+    inventaire: [['inventaire-vide', 'Inventaire vide']],
+    'inventaire-a-ranger': [['rien-a-ranger', 'Rien à ranger']],
   };
   function ouvrirEtats() {
     const b = (k, l, on = false) => `<button type="button" data-a="etat" data-k="${k}" aria-pressed="${on}">${l}</button>`;
@@ -1523,7 +1644,17 @@
     if (k === 'resume-limite') { S.ui.resumeEtat = 'limite'; rafraichir(); return; }
     if (k === 'resume-echec') { S.ui.resumeEtat = 'echec'; rafraichir(); return; }
     if (k === 'respirer-fin') { S.ui.respirerFini = true; rafraichir(); return; }
-    if (k === 'minuterie-fin') { S.ui.min = { duree: (S.ui.min && S.ui.min.duree) || 10, fini: true }; rafraichir(); }
+    if (k === 'minuterie-fin') { S.ui.min = { duree: (S.ui.min && S.ui.min.duree) || 10, fini: true }; rafraichir(); return; }
+    if (k === 'inventaire-vide') {
+      S.inv = { ressentiments: [], peurs: [], torts: [], relations: [] };
+      S.aRanger = [];
+      S.derniere = { ressentiments: null, peurs: null, torts: null, relations: null };
+      S.ui.nouvelles = [];
+      S.ui.colonne = null;
+      rafraichir();
+      return;
+    }
+    if (k === 'rien-a-ranger') { S.aRanger = []; S.ui.ranger = { idx: 0, pos: 0 }; rafraichir(); }
   }
 
   /* ================= Délégation ================= */
@@ -1532,7 +1663,7 @@
     if (!t) return;
     const f = ACTIONS[t.dataset.a];
     if (!f) return;
-    if (t.getAttribute('aria-disabled') === 'true' && t.dataset.a !== 'crise-choix' && t.dataset.a !== 'crise-enregistrer') { e.preventDefault(); return; }
+    if (t.getAttribute('aria-disabled') === 'true' && !['crise-choix', 'crise-enregistrer', 'ranger'].includes(t.dataset.a)) { e.preventDefault(); return; }
     e.preventDefault();
     f(t.dataset, t, e);
   });

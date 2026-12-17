@@ -193,6 +193,7 @@ sup { font-size: .66em; line-height: 0; vertical-align: .5em; }
 .carte__texte { font-size: 16px; margin-bottom: 6px; }
 .carte--pensee .carte__titre { font-size: 24px; line-height: 1.25; letter-spacing: -0.01em; }
 .carte--peche { background: var(--peche); }
+.carte--colonne .carte__titre { text-wrap: wrap; }
 .arche { position: absolute !important; top: -24px; right: -64px; width: 260px; height: 175px; pointer-events: none; }
 
 /* ---------- Rangées et listes ---------- */
@@ -293,7 +294,6 @@ textarea.champ { min-height: 120px; }
 }
 .etiquette svg { width: 14px; height: 14px; }
 .etiquette--aborder { background: var(--nuit); color: var(--blanc); }
-.etiquette--completer { background: var(--peche-2); }
 .etiquette--cours { background: var(--nuit); color: var(--blanc); }
 
 /* ---------- Bandeau : ce qui vient de se passer ---------- */
@@ -328,9 +328,31 @@ textarea.champ { min-height: 120px; }
 .entree__nom { font-weight: 800; font-size: var(--t-titre); line-height: 1.25; overflow-wrap: anywhere; }
 .entree__texte { font-size: var(--t-petit); color: var(--texte-2); }
 .entree--nouvelle { box-shadow: inset 0 0 0 3px var(--corail); }
-.ordres { display: flex; gap: var(--e2); overflow-x: auto; padding: 2px var(--e1) 6px; margin: 0 calc(var(--e4) * -1); padding-left: calc(var(--e4) + var(--e1)); padding-right: var(--e4); scrollbar-width: none; }
-.ordres::-webkit-scrollbar { display: none; }
-.ordres { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.rangee__suite { display: block; margin-top: 2px; color: var(--nuit); font-weight: 700; }
+.rangee--attente { background: var(--blanc); box-shadow: inset 0 0 0 2px var(--peche-2); }
+.rangee--attente .rangee__ico { background: var(--corail); }
+.rangee--attente .rangee__fleche { background: var(--peche); }
+.groupe-tete { display: flex; flex-direction: column; gap: 2px; padding: 0 var(--e1); margin-bottom: calc(var(--e3) * -1 + 2px); }
+.groupe-tete .titre-groupe { padding: 0; margin: 0; }
+.groupe-tete__aide { font-size: var(--t-petit); color: var(--texte-2); }
+.encart--element { gap: 6px; padding: var(--e4) var(--e5); }
+.encart--element .encart__titre { overflow-wrap: anywhere; }
+.encart__ligne { font-size: var(--t-petit); color: var(--texte-2); }
+
+/* Écrire d'un jet, ranger */
+.ranger { display: flex; flex-direction: column; gap: var(--e3); }
+.ranger__titre { font-weight: 800; font-size: var(--t-titre); line-height: 1.25; }
+.ranger__grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e2); }
+.ranger__btn { min-height: 60px; padding: 0 var(--e3); border-radius: var(--r-champ); font-size: var(--t-titre); }
+.jet-annonce { color: var(--nuit); font-weight: 700; }
+.jet-recents { display: flex; flex-direction: column; gap: var(--e3); }
+.jet-recents:empty { display: none; }
+.jet-recents .titre-groupe { margin-bottom: 0; padding: 0; }
+.jet-liste { display: flex; flex-direction: column; gap: var(--e2); }
+.jet-item { display: flex; align-items: center; gap: var(--e3); min-height: 56px; padding: 10px var(--e3) 10px var(--e5); border-radius: var(--r-champ); background: var(--peche); }
+.jet-item__texte { flex: 1; min-width: 0; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.jet-item .etiquette { flex: none; }
+.ordres { display: flex; flex-wrap: wrap; gap: var(--e2); padding: 0 var(--e1); }
 .ordre {
   flex: none; min-height: 44px; padding: 0 var(--e4); border: 0; border-radius: var(--r-pilule);
   background: var(--peche); font-weight: 700; font-size: var(--t-petit); color: var(--nuit);
