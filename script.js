@@ -1538,6 +1538,28 @@
   });
   if (btnEtats) btnEtats.addEventListener('click', () => (panneau.innerHTML ? fermerEtats() : ouvrirEtats()));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panneau.innerHTML) fermerEtats(); });
+  const telephone = document.getElementById('telephone');
+  function ajusterCadre() {
+    if (!telephone) return;
+    telephone.style.transform = '';
+    telephone.style.marginBottom = '';
+    if (!dansLeCadre()) return;
+    const corps = getComputedStyle(document.body);
+    const ecart = parseFloat(corps.rowGap) || 0;
+    let pris = parseFloat(corps.paddingTop) + parseFloat(corps.paddingBottom);
+    for (const el of document.body.children) {
+      if (el !== telephone && el.offsetHeight && getComputedStyle(el).position !== 'fixed') pris += el.offsetHeight + ecart;
+    }
+    const h = telephone.offsetHeight;
+    const s = Math.floor(Math.min(1, (window.innerHeight - pris) / h) * 1000) / 1000;
+    if (s < 1) {
+      telephone.style.transform = `scale(${s})`;
+      telephone.style.marginBottom = `${(s - 1) * h}px`;
+    }
+  }
+  window.addEventListener('resize', ajusterCadre);
+  if (document.fonts) document.fonts.ready.then(ajusterCadre);
+  ajusterCadre();
   window.addEventListener('hashchange', naviguer);
   naviguer();
 }());

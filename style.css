@@ -513,7 +513,7 @@ body.theme-nuit #etats-btn { background: #2D3157; color: var(--nuit-texte-2); }
 @media (min-width: 640px) and (min-height: 600px) {
   :root { --vw: 3.9px; --haut: 844px; }
   body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e4); padding: var(--e6) var(--e4); }
-  #telephone { position: relative; padding: 12px; border-radius: 60px; background: var(--nuit); }
+  #telephone { position: relative; padding: 12px; border-radius: 60px; background: var(--nuit); transform-origin: top center; }
   #ecran { width: 390px; height: 844px; border-radius: 48px; overflow: hidden; transform: translateZ(0); }
   #ecran, #ecran * { scrollbar-width: none; }
   #ecran ::-webkit-scrollbar { display: none; }
