@@ -11,6 +11,7 @@
     retour: svg('<path d="M15 5l-7 7 7 7"/>'),
     fermer: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
     fleche: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    bas: svg('<path d="M6 9.5l6 6 6-6"/>'),
     tel: svg('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'),
     bulle: svg('<path d="M20.5 11.6a8 8 0 0 1-11.7 7.1L4 20l1.3-4.4A8 8 0 1 1 20.5 11.6z"/>'),
     vent: svg('<path d="M3 8.5h10.5a3 3 0 1 0-3-3M3 15.5h14.5a3 3 0 1 1-3 3M3 12h6"/>'),
@@ -63,6 +64,14 @@
   /* ================= Données (exemples.md) ================= */
   const TOUCHE = ['Estime de soi', 'Sécurité', 'Ambitions', 'Relations personnelles', 'Relations sexuelles'];
   const DEFAUTS = ['Égoïsme', 'Malhonnêteté', 'Recherche de soi', 'Peur'];
+  const SEPT_DEFAUTS = ['Orgueil', 'Avidité', 'Désir sans égard', 'Colère', 'Excès', 'Jalousie', 'Laisser-aller'];
+  const MOI_MEME = 'Moi-même';
+  const ADRESSE = 'm.lavoie@exemple.ca';
+  const CODE = `482${NB}913`;
+  const VERSION = 'Ancréa 1.0';
+  const APPAREIL = 'Pixel 8, Android 16';
+  const MOTS = [['lanterne', 'rivage', 'tisane', 'boussole', 'érable'], ['galet', 'prairie', 'violon', 'cerise', 'brume'], ['phare', 'sentier', 'mésange', 'argile', 'pomme']];
+  const ESSAI = !btnEtats;
   const r = (nom, pourquoi, touche, part) => ({ nom, pourquoi, touche, part });
 
   function donneesDeDepart() {
@@ -118,8 +127,9 @@
           { texte: 'Retourner à la clinique de désintox', pourquoi: "Le sevrage de l'hiver dernier.", part: ['Peur'] },
         ],
         torts: [
-          { nom: 'Sophie', texte: "J'ai vidé le compte joint pour le bar", part: [] },
+          { nom: 'Sophie (mon ex)', texte: "J'ai vidé le compte joint pour le bar", part: [] },
           { nom: 'Léa (ma fille)', texte: "Je ne suis pas allé à son spectacle de fin d'année", part: [] },
+          { nom: "L'assurance-emploi", texte: "J'ai touché des prestations en travaillant au noir", part: [] },
         ],
         relations: [],
       },
@@ -153,8 +163,17 @@
       ],
       resumeCeMois: false,
       relecture: ['', '', ''],
-      attente: [],
+      reps: [
+        { nom: 'Ma sœur Isabelle', etat: 'attente', date: '2026-12-14', source: 'Bilan éclair' },
+        { nom: 'Le contremaître Dubé', etat: 'prete', date: '2026-12-15', source: 'Bilan éclair' },
+      ],
+      bilans: [{ nom: 'Ma sœur Isabelle', date: '2026-12-14' }, { nom: 'Le contremaître Dubé', date: '2026-12-15' }],
+      ranges: [],
       nomsAjoutes: [],
+      compte: null,
+      phrase: false,
+      secousse: true,
+      signalAttente: null,
       ui: { toast: null, origine: null, criseRetour: '#aujourdhui', sysRetour: '#aujourdhui', ordre: 'saisie', section: 'ressentiments', jet: [], nouvelles: [] },
     };
   }
@@ -169,18 +188,18 @@
   const PRATIQUER = { 1: 'etape-1-pratiquer', 2: 'etape-2-pratiquer', 3: 'etape-3-pratiquer', 4: 'inventaire', 5: 'relecture' };
   const decouvrirTextes = (n) => ({
     4: [
-      "Je fais, par écrit, l'inventaire honnête de ma vie, sans me ménager et sans m'accabler.",
-      "Le Gros Livre fait cet inventaire en colonnes, comme un commerçant qui compte son stock : voir ce qui est là, sans juger.",
-      "D'abord, on écrit tout, d'un jet : ceux contre qui on est en colère, puis ses peurs, puis sa conduite envers les autres. Quelques mots suffisent.",
-      'Ensuite, une colonne à la fois pour toute la liste : pourquoi, puis ce que ça touche en soi. Seul ou avec son parrain.',
-      "Pour finir, on met de côté les torts des autres et on cherche sa part. Pas pour se condamner : pour voir ce qu'on peut changer.",
+      "Sans crainte, je fais par écrit l'inventaire moral de ma vie, honnêtement et à fond.",
+      "Nos besoins sont bons : être aimé, être en sécurité, être reconnu. Mais ils ont souvent dépassé leur mesure, jusqu'à mener notre vie.",
+      "L'inventaire cherche à quels moments c'est arrivé, et le tort que cela a fait aux autres, et à soi-même aussi. Sans se ménager, sans s'accabler non plus.",
+      "Pour l'écrire, l'application suit le Gros Livre : d'abord tout, d'un jet. Ceux contre qui on est en colère, ses peurs, sa conduite envers les autres. Quelques mots suffisent.",
+      "Ensuite, une colonne à la fois pour toute la liste, et sa part pour la fin : pas pour se condamner, pour voir ce qu'on peut changer. Le parrain aide à garder la mesure.",
     ],
     5: [
-      `Je partage tout mon inventaire avec ${S.pn}, avec moi-même et avec une autre personne, sans rien garder.`,
-      `Le Gros Livre le dit : ce qu'on garde pour soi continue de peser. Ce qu'on a écrit à la ${ord(4)} étape, on le dit maintenant à voix haute.`,
-      "On choisit bien cette personne : quelqu'un qui garde le secret et qui comprend la démarche. Souvent, c'est le parrain.",
-      "On dit tout, même ce qui fait le plus honte. C'est souvent ce qu'on voulait taire qui libère le plus.",
-      `Après, une heure au calme : on relit ce qu'on a fait, on vérifie que rien n'a été oublié, et on remercie ${S.pn}.`,
+      `Je dis à ${S.pn}, à moi-même et à une autre personne ce que sont vraiment mes torts, sans rien garder.`,
+      "On ne peut pas rester seul avec ce que l'inventaire a mis au jour. Le dire à quelqu'un, tout, même ce qui fait le plus honte, met fin à l'isolement.",
+      "C'est aussi un pas vers l'humilité : se voir tel qu'on est, sans grossir ses torts ni les cacher. Une autre personne aide à ne pas se raconter d'histoires.",
+      "On choisit cette personne avec soin : quelqu'un d'expérience, qui sait garder un secret. Souvent le parrain, mais pas forcément.",
+      `Après, un grand calme vient souvent. Le Gros Livre propose une heure tranquille : relire ce qu'on a fait, vérifier que rien n'est oublié, remercier ${S.pn}.`,
     ],
   }[n]);
 
@@ -279,14 +298,32 @@
   const prochaineCol = (s) => (S.inv[s].length ? SECTIONS[s].cols.find((k) => compteCol(s, k).aVenir) : undefined);
   const libProchaine = (s) => { const k = prochaineCol(s); return k ? `${Q[k].court} : ${compteCol(s, k).aVenir}${NB}à${NB}venir` : ''; };
   const teteDe = (s, e) => e[SECTIONS[s].tete];
-  function tousLesNoms() {
+  const SECTIONS_NOMS = ['ressentiments', 'torts', 'relations'];
+  const sansDoublon = (n) => { const vus = new Set(); return n.filter((x) => { const k = norm(x); if (vus.has(k)) return false; vus.add(k); return true; }); };
+  function nomsConnus() {
     const n = [];
-    ['ressentiments', 'torts', 'relations'].forEach((s) => S.inv[s].forEach((e) => e.nom && n.push(e.nom)));
+    SECTIONS_NOMS.forEach((s) => S.inv[s].forEach((e) => e.nom && n.push(e.nom)));
+    [S.bilans, S.reps, S.ranges].forEach((l) => l.forEach((x) => n.push(x.nom)));
     S.nomsAjoutes.forEach((x) => n.push(x));
-    const vus = new Set();
-    return n.filter((x) => { const k = norm(x); if (vus.has(k)) return false; vus.add(k); return true; });
+    return sansDoublon(n);
   }
-  const compteNom = (nom) => ['ressentiments', 'torts', 'relations'].reduce((t, s) => t + S.inv[s].filter((e) => norm(e.nom) === norm(nom)).length, 0);
+  const tousLesNoms = () => sansDoublon([...nomsConnus(), MOI_MEME]);
+  const compteNom = (nom) => SECTIONS_NOMS.reduce((t, s) => t + S.inv[s].filter((e) => norm(e.nom) === norm(nom)).length, 0);
+  const bilansDe = (nom) => S.bilans.filter((x) => norm(x.nom) === norm(nom));
+  const rangeDe = (nom) => S.ranges.find((x) => norm(x.nom) === norm(nom));
+  const nomsDeLaListe = () => nomsConnus().filter((n) => !rangeDe(n));
+  const derangerNom = (nom) => { S.ranges = S.ranges.filter((x) => norm(x.nom) !== norm(nom)); };
+  const repDe = (nom) => S.reps.find((x) => norm(x.nom) === norm(nom));
+  const enAttente = () => S.reps.filter((x) => x.etat === 'attente');
+  function setRep(nom, etat, extra = {}) {
+    let x = repDe(nom);
+    if (!x) { x = { nom, etat, date: S.date, source: 'Bilan éclair' }; S.reps.push(x); }
+    return Object.assign(x, { etat }, extra);
+  }
+  function etatRep(x) {
+    if (!x) return '';
+    return { question: 'Réparation à préparer', attente: `Attend ton échange avec ${S.parrain.prenom}`, prete: 'Réparation prête', faite: `Réparation faite le ${dateCourte(x.date)}` }[x.etat] || '';
+  }
   const notesAborder = () => S.notes.filter((n) => n.aborder).sort((a, b) => (b.date.localeCompare(a.date)) || b.id - a.id);
 
   /* ================= Aujourd'hui ================= */
@@ -551,6 +588,7 @@
         const p = libProchaine(s);
         return rangee({ titre: SECTIONS[s].titre, sous: `${repere(s)}${p ? `<span class="rangee__suite">${p}</span>` : ''}`, a: 'ouvrir-section', data: `data-s="${s}"` });
       }))}
+      ${liste([rangee({ titre: 'Personnes et organismes', sous: nbNoms(nomsDeLaListe().length), href: '#noms', ico: I.personne })])}
       <h2 class="titre-groupe">Aussi dans cette étape</h2>
       ${liste(aussiEtape(4, [rangee({ titre: 'Ce qui revient', sous: 'Ce qui est touché, ta part, les noms', href: '#ce-qui-revient' })]))}
     `);
@@ -569,16 +607,17 @@
       <ul class="jet-liste">${l.slice().reverse().map((x) => `<li class="jet-item"><span class="jet-item__texte">${esc(x.texte)}</span><span class="etiquette">${libListe(x.s)}</span></li>`).join('')}</ul>`;
   }
   function rEcrire() {
-    return ecran(`${barre(lienRetour('#inventaire'), `${ord(4)} étape`)}
+    const pour = S.ui.ecrirePour || '';
+    return ecran(`${barre(lienRetour(pour ? '#nom' : '#inventaire'), `${ord(4)} étape`)}
       <section class="question">
         <p class="kicker">Écrire d'un jet</p>
         <h1 class="titre-q"><label for="champ-nom">Écris ce qui te vient</label></h1>
         <p class="aide" id="champ-nom-aide">Un nom, une peur : quelques mots suffisent. Le Gros Livre commence par ceux contre qui tu es en colère, puis tes peurs, puis ta conduite envers les autres.</p>
-        ${champNom()}
-        ${boutonsRanger(false)}
+        ${champNom('champ-nom', pour)}
+        ${boutonsRanger(!!pour)}
         ${secondaires(btnTexte('Je ne sais pas encore', 'jet-a-ranger'))}
         <p class="astuce jet-annonce" id="astuce" aria-live="polite"></p>
-        <p class="aide">Des pistes : ta famille, ton travail, tes amours, l'argent, l'école, la justice, les institutions.</p>
+        <p class="aide">Des pistes : toi-même, ta famille, ton travail, tes amours, l'argent, l'école, la justice, les institutions.</p>
         <div class="jet-recents" id="jet-recents">${recentsHTML()}</div>
         <button type="button" class="btn btn--second" data-a="jet-terminer">Terminer</button>
       </section>`);
@@ -651,6 +690,12 @@
     if (!ids.length) ids = l.map((_, i) => i);
     return { s, k, ids, pos: 0, tmp: null };
   }
+  function defautsProposes() {
+    const restants = SEPT_DEFAUTS.filter((x) => !DEFAUTS.concat(S.defautsPerso).some((y) => norm(y) === norm(x)));
+    if (!restants.length) return '';
+    return `<div class="pastilles-bloc"><p class="aide" id="defauts-aide">Des noms pour t'aider, d'après le Douze et Douze.</p>
+      <div class="pastilles" role="group" aria-labelledby="defauts-aide">${restants.map((x) => `<button type="button" class="pastille" data-a="defaut-propose" data-v="${esc(x)}">${I.plus}${x}</button>`).join('')}</div></div>`;
+  }
   function rColonne() {
     if (!S.ui.colonne) { const s0 = S.ui.section || 'ressentiments'; S.ui.colonne = initColonne(s0, prochaineCol(s0) || SECTIONS[s0].cols[0]); }
     const C = S.ui.colonne;
@@ -679,7 +724,7 @@
       corps = `<h1 class="titre-q" id="q-titre">${q.titre}</h1><p class="aide">${q.aide}</p>
         <div class="choix-liste" role="group" aria-labelledby="q-titre" aria-describedby="col-entree">${q.options().map((o) => `<button type="button" class="choix" data-a="col-multi" data-v="${esc(o)}" aria-pressed="${C.tmp.includes(o)}"><span>${o}</span><span class="choix__marque" aria-hidden="true">${I.check}</span></button>`).join('')}</div>
         ${q.ajout ? (S.ui.ajoutDefaut
-          ? `<div class="champ-bloc"><label class="champ-libelle" for="champ-defaut">Nouveau défaut</label><input class="champ" id="champ-defaut" type="text" autocomplete="off"></div><button type="button" class="btn btn--second" data-a="defaut-ajouter">${I.plus}Ajouter ce défaut</button>`
+          ? `<div class="champ-bloc"><label class="champ-libelle" for="champ-defaut">Nouveau défaut</label><input class="champ" id="champ-defaut" type="text" autocomplete="off"></div>${defautsProposes()}<button type="button" class="btn btn--second" data-a="defaut-ajouter">${I.plus}Ajouter ce défaut</button>`
           : `<button type="button" class="btn btn--second" data-a="defaut-ouvrir">${I.plus}Ajouter un défaut</button>`) : ''}`;
     }
     return ecran(`${barre(btnRetour('col-retour'), SEC.titre)}
@@ -827,26 +872,38 @@
       ${g('Réglages', [
         rangee({ titre: 'Notifications', sous: 'Tes rappels et leurs heures', href: '#notifications' }),
         rangee({ titre: 'Verrou et confidentialité', sous: "Ce qui protège l'application", href: '#verrou-reglages' }),
+        `<button type="button" class="bascule bascule--rangee" data-a="secousse" aria-pressed="${S.secousse}"><span class="rangee__corps"><span class="rangee__titre">Secouer pour signaler</span><span class="rangee__sous">${S.secousse ? 'Une secousse ouvre le signalement' : 'Coupé : le signalement reste ici, dans Moi'}</span></span><span class="bascule__piste" aria-hidden="true"></span></button>`,
       ])}
       ${g('Confort et soutiens', [
         rangee({ titre: 'Confort', sous: "Ce que l'abonnement ajoute", href: '#confort' }),
         rangee({ titre: 'Soutiens', sous: "Soutenir l'application", href: '#soutiens' }),
       ])}
       ${g('Tes données', [
+        rangee({ titre: 'Compte', sous: sousCompte(), href: '#compte' }),
         rangee({ titre: 'Export', sous: 'Toutes tes données dans un fichier', href: '#export' }),
         rangee({ titre: 'Sauvegarde et restauration', sous: 'Pour changer de téléphone', href: '#sauvegarde' }),
         rangee({ titre: 'Effacer toutes mes données', sous: 'Avec deux confirmations', href: '#effacement', classe: 'rangee--danger' }),
       ])}
       ${g('Ancréa', [
-        rangee({ titre: 'À propos', sous: "Ce que l'application est, et ce qu'elle n'est pas", href: '#a-propos' }),
+        rangee({ titre: 'À propos', sous: "Qui l'a faite, et ce qu'elle n'est pas", href: '#a-propos' }),
         rangee({ titre: 'Lexique', sous: 'Les mots du programme', href: '#lexique' }),
+        rangee({ titre: 'Signaler un problème ou une idée', sous: S.signalAttente ? `${S.secousse ? 'Ou secoue ton téléphone' : 'Un problème, une idée'}<span class="rangee__suite">Ton message attend d'être renvoyé</span>` : (S.secousse ? 'Ou secoue ton téléphone' : 'Un problème, une idée'), a: S.signalAttente ? 'signal-reprendre' : 'signaler' }),
       ])}
     `, { onglet: 'moi' });
   }
+  function sousCompte() {
+    const c = S.compte;
+    if (!c) return 'Une copie chiffrée, gratuite';
+    const suite = { reseau: "Pas de réseau : ta copie partira plus tard", attente: `Copie en attente, dernière ${c.derniere}` }[c.etat];
+    return `${esc(c.adresse)}${suite ? `<span class="rangee__suite">${suite}</span>` : `<span class="rangee__ligne">Dernière copie ${c.derniere.split(',')[0]}</span>`}`;
+  }
   function rParrain() {
     const p = S.parrain;
-    const notes = notesAborder();
-    return ecran(`${barre(lienRetour('#moi'))}
+    const items = [
+      ...enAttente().map((x, i) => ({ date: x.date, rang: 0, html: `<li class="note"><p class="note__texte" id="ra-${i}">Réparation : ${esc(x.nom)}</p><div class="note__pied"><span class="note__date">${x.source || 'Bilan éclair'} · ${dateCourte(x.date)}</span><button type="button" class="btn-petit" data-a="reparation-abordee" data-v="${esc(x.nom)}" aria-describedby="ra-${i}">${I.check}Abordée</button></div></li>` })),
+      ...notesAborder().map((x) => ({ date: x.date, rang: 1, html: `<li class="note"><p class="note__texte" id="na-${x.id}">${esc(x.texte)}</p><div class="note__pied"><span class="note__date">${ord(x.etape)} étape · ${dateCourte(x.date)}</span><button type="button" class="btn-petit" data-a="note-abordee" data-id="${x.id}" aria-describedby="na-${x.id}">${I.check}Abordée</button></div></li>` })),
+    ].sort((a, b) => b.date.localeCompare(a.date) || a.rang - b.rang);
+    return ecran(`<header class="barre">${lienRetour('#moi')}<div class="pousse"></div><a class="btn btn--texte" href="#parrain-saisie">Modifier</a>${btnCrise()}</header>
       ${bandeau()}
       <section class="fiche">${ARCHE()}
         <p class="carte__kicker">Ton ${p.forme}</p>
@@ -855,10 +912,8 @@
         <div class="duo"><button type="button" class="btn btn--principal" data-a="appeler-parrain">${I.tel}Appeler</button><button type="button" class="btn btn--sur-corail" data-a="ecrire-parrain">${I.bulle}Écrire</button></div>
       </section>
       <h2 class="titre-groupe">À aborder avec ${p.prenom}</h2>
-      ${notes.length ? `<ul class="pile">${notes.map((x) => `<li class="note"><p class="note__texte" id="na-${x.id}">${esc(x.texte)}</p><div class="note__pied"><span class="note__date">${ord(x.etape)} étape · ${dateCourte(x.date)}</span><button type="button" class="btn-petit" data-a="note-abordee" data-id="${x.id}" aria-describedby="na-${x.id}">${I.check}Abordée</button></div></li>`).join('')}</ul>`
-        : `<div class="encart"><p class="encart__titre">Rien à aborder pour l'instant.</p><p class="aide">Dans chaque étape, une note marquée « à aborder » paraît ici.</p></div>`}
-      ${S.attente.length ? `<h2 class="titre-groupe">Attend votre échange</h2><ul class="pile">${S.attente.map((x) => `<li class="note"><p class="note__texte">Réparation : ${esc(x.nom)}</p><div class="note__pied"><span class="note__date">Depuis le bilan éclair du ${dateCourte(x.date)}</span></div></li>`).join('')}</ul>` : ''}
-      <a class="lien-fort" href="#parrain-saisie">Modifier ses coordonnées</a>
+      ${items.length ? `<ul class="pile">${items.map((x) => x.html).join('')}</ul>`
+        : `<div class="encart"><p class="encart__titre">Rien à aborder pour l'instant.</p><p class="aide">Une note marquée « à aborder », ou une réparation qui attend votre échange, paraît ici.</p></div>`}
     `, { onglet: 'moi' });
   }
   function rFil() {
@@ -926,6 +981,407 @@
         rangee({ titre: "Lignes d'aide", sous: '9-8-8, 9-1-1 et ConnexOntario', href: '#lignes-aide' }),
       ])}
     `, { onglet: 'moi' });
+  }
+
+  /* ================= Personnes et organismes ================= */
+  const nbNoms = (n) => (n ? `${n}${NB}nom${n > 1 ? 's' : ''}` : "Aucun nom pour l'instant");
+  const LIB_SECTION = { ressentiments: 'Ressentiment', torts: 'Tort causé', relations: 'Relation' };
+  function rNoms() {
+    const l = nomsDeLaListe().map((nom, i) => ({ nom, i, n: compteNom(nom), b: bilansDe(nom).length }))
+      .sort((a, b) => (b.n + b.b) - (a.n + a.b) || a.i - b.i);
+    const ranges = S.ranges.slice().sort((a, b) => b.date.localeCompare(a.date));
+    const sous = (x) => {
+      const base = x.n ? `${x.n}${NB}entrée${x.n > 1 ? 's' : ''}` : (x.b ? `Nommé dans ${x.b}${NB}bilan${x.b > 1 ? 's' : ''}` : 'Aucune entrée');
+      const r = etatRep(repDe(x.nom));
+      return `${base}${r ? `<span class="rangee__suite">${r}</span>` : ''}`;
+    };
+    return ecran(`${barre(lienRetour('#inventaire'), `${ord(4)} étape`)}
+      ${bandeau()}
+      <div class="entete"><p class="kicker">Inventaire</p><h1 class="titre-q">Personnes et organismes</h1><p class="aide">Chaque nom de ton inventaire et de tes bilans : une personne, un commerce, le gouvernement, un organisme. Ceux qui reviennent le plus d'abord.</p></div>
+      ${l.length ? liste(l.map((x) => rangee({ titre: esc(x.nom), sous: sous(x), a: 'ouvrir-nom', data: `data-v="${esc(x.nom)}"`, classe: 'rangee--nom' })))
+        : '<div class="encart"><p class="encart__titre">Les noms de ton inventaire paraîtront ici.</p></div>'}
+      ${S.ui.ajoutNom
+        ? `<div class="champ-bloc"><label class="champ-libelle" for="champ-nom">Nouveau nom</label>${champNom()}<p class="aide aide--petite" id="champ-nom-aide">Une personne ou un organisme. S'il est déjà dans ta liste, choisis-le.</p></div>
+          <button type="button" class="btn btn--second" data-a="nom-ajouter">${I.plus}Ajouter ce nom</button><p class="astuce" id="astuce" aria-live="polite"></p>`
+        : `<button type="button" class="btn btn--second" data-a="nom-ouvrir">${I.plus}Ajouter un nom</button>`}
+      ${ranges.length ? `<details class="replie"><summary class="replie__tete"><span class="replie__titre">Réparations faites</span><span class="etiquette replie__nombre">${ranges.length}</span><span class="replie__fleche" aria-hidden="true">${I.bas}</span></summary>
+        ${liste(ranges.map((x) => rangee({ titre: esc(x.nom), sous: `Réparation faite le ${dateCourte(x.date)}`, a: 'ouvrir-nom', data: `data-v="${esc(x.nom)}"`, classe: 'rangee--basse' })))}</details>` : ''}
+    `);
+  }
+  function rNom() {
+    const nom = S.ui.nom || 'Le contremaître Dubé';
+    const rg = rangeDe(nom);
+    const rep = repDe(nom);
+    const entrees = SECTIONS_NOMS.flatMap((s) => S.inv[s].filter((e) => norm(e.nom) === norm(nom)).map((e) => ({ s, e })));
+    const bilans = bilansDe(nom).slice().sort((a, b) => b.date.localeCompare(a.date));
+    const lignes = ({ s, e }) => SECTIONS[s].cols.map((c) => {
+      const x = e[Q[c].champ];
+      if (estVide(x)) return '';
+      return Array.isArray(x) ? `<p class="encart__ligne">${Q[c].court} : ${esc(x.map(minuscule).join(', '))}</p>` : `<p class="encart__titre">${esc(x)}</p>`;
+    }).join('');
+    let reparation;
+    if (!rep) {
+      reparation = '<div class="encart"><p class="encart__titre">Pas de réparation pour l\'instant.</p></div>';
+    } else if (rep.etat === 'question') {
+      reparation = `<div class="encart"><p class="encart__titre">Réparation à préparer</p><p class="aide">Avant le plan, une question, pour cette personne ou pour d'autres.</p><button type="button" class="btn btn--principal" data-a="nom-nuisance">Est-ce que ça pourrait nuire ?</button></div>`;
+    } else if (rep.etat === 'attente') {
+      reparation = `<div class="encart encart--alerte" role="note"><p class="encart__titre">Cette réparation attend ton échange avec ${S.parrain.prenom}.</p><p class="aide">Le plan s'ouvrira quand vous en aurez parlé.</p>
+        <div class="duo"><button type="button" class="btn btn--corail" data-a="appeler-parrain">${I.tel}L'appeler</button><button type="button" class="btn btn--clair" data-a="nom-echange-fait">C'est fait</button></div></div>`;
+    } else if (rep.etat === 'prete') {
+      reparation = `<div class="encart"><p class="encart__titre">Réparation prête</p><p class="aide">Ton plan est prêt. Quand elle est faite, note-la ici.</p><button type="button" class="btn btn--principal" data-a="nom-faite">${I.check}Réparation faite</button></div>`;
+    } else {
+      reparation = `<div class="encart"><p class="encart__titre">Réparation faite le ${dateLongue(rep.date)}.</p>${rg
+        ? '<p class="aide">Ce nom est rangé avec les réparations faites. Il revient dans la liste si une entrée ou un bilan le cite de nouveau.</p>'
+        : '<button type="button" class="btn btn--second" data-a="nom-ranger">Ranger avec les réparations faites</button>'}</div>`;
+    }
+    return ecran(`${barre(lienRetour('#noms'), `${ord(4)} étape`)}
+      ${bandeau()}
+      <div class="entete"><p class="kicker">${rg ? 'Réparations faites' : 'Personnes et organismes'}</p><h1 class="titre-q nom-titre">${esc(nom)}</h1></div>
+      <h2 class="titre-groupe">Dans ton inventaire</h2>
+      ${entrees.length ? `<ul class="pile">${entrees.map((x) => `<li class="encart encart--element"><p class="carte__kicker">${LIB_SECTION[x.s]}</p>${lignes(x) || '<p class="encart__ligne">Rien dans ses colonnes pour l\'instant.</p>'}</li>`).join('')}</ul>`
+        : '<div class="encart"><p class="aide">Aucune entrée pour l\'instant.</p></div>'}
+      <button type="button" class="btn btn--texte btn--centre" data-a="nom-ecrire">${I.plume}Écrire à son sujet</button>
+      <h2 class="titre-groupe">Dans tes bilans</h2>
+      ${bilans.length ? `<ul class="pile">${bilans.map((b) => `<li class="periode"><span class="periode__dates">Bilan éclair</span><span class="periode__jours">${dateLongue(b.date)}</span></li>`).join('')}</ul>`
+        : '<div class="encart"><p class="aide">Aucun bilan ne l\'a nommé.</p></div>'}
+      <h2 class="titre-groupe">Sa réparation</h2>
+      ${reparation}
+    `);
+  }
+  function rReparationFaite() {
+    const F = S.ui.faite || (S.ui.faite = { nom: S.ui.nom || 'Le contremaître Dubé', etape: 'date' });
+    const tete = barre(lienRetour('#nom'), 'Réparation');
+    if (F.etape === 'ranger') {
+      return ecran(`${tete}<section class="question">
+        ${bandeau()}
+        <p class="kicker">${esc(F.nom)}</p>
+        <h1 class="titre-q">Ranger « ${esc(F.nom)} » avec les réparations faites ?</h1>
+        <p class="aide">Ses entrées restent dans ton inventaire.</p>
+        <button type="button" class="btn btn--principal" data-a="faite-ranger">Ranger</button>
+        <button type="button" class="btn btn--second" data-a="faite-garder">Le garder dans la liste</button>
+      </section>`);
+    }
+    return ecran(`${tete}<section class="question">
+      <p class="kicker">${esc(F.nom)}</p>
+      <h1 class="titre-q">C'est fait</h1>
+      <div class="champ-bloc"><label class="champ-libelle" for="faite-date">La date</label><input class="champ" id="faite-date" type="date" value="${S.date}" max="${S.date}"></div>
+      <div class="champ-bloc"><label class="champ-libelle" for="faite-recit">Comment ça s'est passé ? Facultatif</label><textarea class="champ" id="faite-recit" rows="3"></textarea></div>
+      <button type="button" class="btn btn--principal" data-a="faite-enregistrer">Enregistrer</button>
+      ${secondaires(btnTexte('Plus tard', 'go', 'data-to="#nom"'))}
+    </section>`);
+  }
+
+  /* ================= À propos ================= */
+  const AUTEUR = [
+    "Je ne mets pas mon nom ici : ce qui compte, ce sont les étapes, pas la personne qui a écrit l'application.",
+    "Je suis développeur. J'ai vécu ce que les Douze Étapes peuvent changer dans une vie. Passionné de technologie jusque dans l'organisation de mes journées, j'ai voulu un outil simple pour vivre mes étapes au quotidien et les pratiquer plus assidûment.",
+    `L'essentiel est gratuit, sans publicité, et <span class="capitales">le restera</span>. Ce n'était pas mon idée au départ, mais j'ai décidé de me respecter, de respecter mon temps et mon travail, en offrant la formule Confort, qui m'aide à payer ce que l'application coûte et le temps que j'y passe. Personne n'en a besoin pour avancer. Le compte est offert : j'en paie les frais, et le jour où je ne pourrai plus, je chercherai un financement, par des dons dans la mesure du possible, en espérant que ce jour soit encore loin. <span class="capitales">Ancréa restera utilisable gratuitement dans tous les cas.</span>`,
+  ];
+  function rAPropos() {
+    const nEst = [
+      [I.personne, "Elle ne remplace ni les réunions, ni le parrain ou la marraine, ni un professionnel de la santé."],
+      [I.casque, "En danger, appelle la ligne d'aide ou le 9-1-1."],
+      [I.globe, "Elle n'est affiliée ni aux fraternités ni à AAWS."],
+    ];
+    return ecran(`${barre(lienRetour('#moi'))}
+      <div class="entete"><h1 class="titre-q">À propos</h1></div>
+      <article class="carte carte--auteur" aria-labelledby="auteur-titre">${ARCHE()}
+        <h2 class="carte__kicker" id="auteur-titre">Qui a fait Ancréa, et pourquoi</h2>
+        ${AUTEUR.map((t) => `<p class="texte-lu">${t}</p>`).join('')}
+        ${ecouter()}
+      </article>
+      <h2 class="titre-groupe">Ce que l'application n'est pas</h2>
+      <ul class="points points--encart">${nEst.map(([ico, t]) => `<li class="point"><span class="point__ico">${ico}</span><span>${t}</span></li>`).join('')}</ul>
+      ${liste([rangee({ titre: 'Licences', sous: 'Les bibliothèques et les musiques', href: '#licences', classe: 'rangee--basse' })])}
+    `, { onglet: 'moi' });
+  }
+
+  /* ================= Compte, sauvegarde et restauration ================= */
+  const heureMaintenant = () => ({ matin: `7${NB}h${NB}11`, journee: `13${NB}h${NB}06` }[S.moment] || `20${NB}h${NB}41`);
+  const compteExemple = (etat = null) => ({ adresse: ADRESSE, derniere: etat === 'attente' ? `hier, 21${NB}h${NB}15` : `aujourd'hui, 14${NB}h${NB}02`, etat });
+  const lien = () => S.ui.lien || (S.ui.lien = { but: 'ouvrir', adresse: ADRESSE, expire: false });
+  const sortieLien = () => (lien().but === 'restaurer' ? '#sauvegarde' : '#moi');
+  const champAdresse = (valeurDefaut, decrit) => `<input class="champ" id="champ-adresse" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(valeurDefaut)}" aria-describedby="${decrit}">`;
+
+  function rCompte() {
+    const c = S.compte;
+    const tete = `${barre(lienRetour('#moi'))}${bandeau()}`;
+    if (!c) {
+      const points = [
+        [I.check, 'Gratuit et facultatif : sans compte, tout marche pareil.'],
+        [I.cadenas, 'Une copie de tes données sur notre serveur, chiffrée sur ton téléphone par ta phrase secrète.'],
+        [I.check, "Personne d'autre ne peut la lire, pas même nous."],
+        [I.tel, 'Si tu changes de téléphone, tu la retrouves.'],
+      ];
+      return ecran(`${tete}
+        <div class="entete"><p class="kicker">Compte</p><h1 class="titre-q">Garder une copie de ton travail</h1></div>
+        <ul class="points">${points.map(([ico, t]) => `<li class="point"><span class="point__ico">${ico}</span><span>${t}</span></li>`).join('')}</ul>
+        <div class="champ-bloc"><label class="champ-libelle" for="champ-adresse">Ton adresse courriel</label>${champAdresse((S.ui.lien && S.ui.lien.adresse) || '', 'adresse-aide')}<p class="aide aide--petite" id="adresse-aide">Elle sert seulement à t'envoyer un lien de connexion. Aucun mot de passe.</p></div>
+        <button type="button" class="btn btn--principal" data-a="compte-envoyer" data-b="ouvrir">${I.envoyer}Envoyer le lien</button>
+        <p class="astuce" id="astuce" aria-live="polite"></p>
+        ${secondaires(btnTexte('Plus tard', 'go', 'data-to="#moi"'))}
+      `, { onglet: 'moi' });
+    }
+    const alerte = { reseau: 'Pas de réseau : ta copie partira plus tard.', attente: 'Ta copie est en attente. Elle partira dès que le serveur répondra, sans rien bloquer.' }[c.etat];
+    return ecran(`${tete}
+      <div class="entete"><p class="kicker">Compte</p><h1 class="titre-q">Ton compte</h1></div>
+      ${alerte ? `<div class="encart encart--alerte" role="status"><p class="encart__titre">${alerte}</p></div>` : ''}
+      <div class="encart">
+        <p class="encart__titre adresse">${esc(c.adresse)}</p>
+        <p class="aide">Dernière copie : ${c.derniere}</p>
+        <p class="ligne-ico"><span class="point__ico">${I.cadenas}</span><span>Ta copie est chiffrée : le serveur ne peut pas la lire.</span></p>
+      </div>
+      <div class="champ-bloc"><button type="button" class="btn btn--second" data-a="compte-deconnecter" aria-describedby="deco-aide">Se déconnecter</button>
+        <p class="aide aide--petite aide--centre" id="deco-aide">Tes données restent sur ce téléphone, ta copie sur le serveur.</p></div>
+      ${liste([rangee({ titre: 'Supprimer mon compte', sous: 'Ton adresse et tes copies sur le serveur, après deux confirmations', href: '#compte-supprimer', classe: 'rangee--danger' })])}
+    `, { onglet: 'moi' });
+  }
+  const notificationCourriel = () => `<button type="button" class="notif" data-a="go" data-to="#courriel"><span class="notif__ico">${I.courriel}</span><span class="notif__corps"><span class="notif__app">Courriel · maintenant</span><span class="notif__titre">Ancréa</span><span class="notif__texte">Ton lien de connexion</span></span></button>`;
+  function rCompteLien() {
+    const L = lien();
+    const tete = barre(lienRetour(L.but === 'restaurer' ? '#restauration-compte' : '#compte'), L.but === 'restaurer' ? 'Restauration' : 'Compte');
+    const plusTard = secondaires(...(L.expire ? [] : [btnTexte('Renvoyer le courriel', 'lien-renvoyer')]), btnTexte('Plus tard', 'go', `data-to="${sortieLien()}"`));
+    if (L.expire) {
+      return ecran(`${tete}<section class="question">
+        <p class="kicker">Lien de connexion</p>
+        <h1 class="titre-q">Ce lien n'est plus valable</h1>
+        <p class="aide">Un lien sert une seule fois, pendant 15${NB}minutes. Demande-en un nouveau : il partira à <strong class="adresse">${esc(L.adresse)}</strong>.</p>
+        <button type="button" class="btn btn--principal" data-a="lien-renvoyer">${I.envoyer}Renvoyer un lien</button>
+        ${plusTard}
+      </section>`);
+    }
+    return ecran(`${tete}<section class="question">
+        ${bandeau()}
+        <p class="kicker">Lien de connexion</p>
+        <h1 class="titre-q">Regarde tes courriels</h1>
+        <p class="aide">Un lien est parti à <strong class="adresse">${esc(L.adresse)}</strong>. Touche-le sur ce téléphone, ou saisis le code du courriel.</p>
+        <div class="champ-bloc"><label class="champ-libelle" for="champ-code">Code de six chiffres</label><input class="champ champ--code" id="champ-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" spellcheck="false"></div>
+        <button type="button" class="btn btn--principal" data-a="lien-code">Continuer</button>
+        <p class="astuce" id="astuce" aria-live="polite"></p>
+        ${plusTard}
+      </section>
+      ${notificationCourriel()}`);
+  }
+  function rCourriel() {
+    const L = lien();
+    return `<div class="systeme">${teteSys('Courriel')}
+      <article class="courriel">
+        <h1 class="courriel__objet">Ton lien de connexion</h1>
+        <div class="courriel__de"><span class="courriel__avatar" aria-hidden="true">A</span><span class="courriel__qui"><span class="courriel__nom">Ancréa</span><span class="courriel__meta">À ${esc(L.adresse)} · maintenant</span></span></div>
+        <div class="courriel__corps">
+          <p>Bonjour,</p>
+          <p>Touche ce bouton pour te connecter à Ancréa, sur ton téléphone.</p>
+          <button type="button" class="courriel__btn" data-a="lien-connecter">Me connecter</button>
+          <p>Ou saisis ce code dans l'application :</p>
+          <p class="courriel__code">${CODE}</p>
+          <p>Le lien et le code servent une seule fois, pendant 15${NB}minutes.</p>
+          <p class="courriel__note">Si tu n'as rien demandé, ignore ce courriel.</p>
+        </div>
+      </article></div>`;
+  }
+  function rComptePhrase() {
+    const aide = "Elle chiffre ta copie sur ce téléphone, avant qu'elle parte. Nous ne la recevons jamais : si tu l'oublies, personne ne peut la retrouver, pas même nous.";
+    if (S.ui.phraseMode === 'ecrite') {
+      return ecran(`${barre(btnRetour('phrase-mots', 'Revenir aux cinq mots'), 'Compte')}
+        <section class="question">
+          <p class="kicker">Ta phrase secrète</p>
+          <h1 class="titre-q" id="q-titre">Écris ta phrase</h1>
+          <p class="aide">Douze caractères au moins. ${aide}</p>
+          <div class="champs" role="group" aria-labelledby="q-titre">
+            <div class="champ-bloc"><label class="champ-libelle" for="phrase-1">Ta phrase secrète</label><input class="champ" id="phrase-1" type="password" autocomplete="new-password"></div>
+            <div class="champ-bloc"><label class="champ-libelle" for="phrase-2">Écris-la une deuxième fois</label><input class="champ" id="phrase-2" type="password" autocomplete="new-password"></div>
+          </div>
+          <button type="button" class="btn btn--principal" data-a="phrase-creer">Créer ma phrase</button>
+          <p class="astuce" id="astuce" aria-live="polite"></p>
+          ${secondaires(btnTexte('Plus tard', 'go', 'data-to="#moi"'))}
+        </section>`);
+    }
+    const mots = MOTS[(S.ui.motsIndex || 0) % MOTS.length];
+    return ecran(`${barre(lienRetour('#compte'), 'Compte')}
+      <section class="question">
+        <p class="kicker">Ta phrase secrète</p>
+        <h1 class="titre-q">Cinq mots, tirés au hasard</h1>
+        <p class="aide">${aide}</p>
+        <div class="encart"><ol class="mots" aria-label="Tes cinq mots">${mots.map((m) => `<li class="mot">${m}</li>`).join('')}</ol><p class="aide aide--petite">Note-les dans l'ordre, à un endroit sûr, hors de ce téléphone.</p></div>
+        <button type="button" class="btn btn--principal" data-a="phrase-garder">Garder ces mots</button>
+        ${secondaires(btnTexte('Autres mots', 'phrase-autres'), btnTexte("J'écris la mienne", 'phrase-ecrire'), btnTexte('Plus tard', 'go', 'data-to="#moi"'))}
+      </section>`);
+  }
+  function rCompteSupprimer() {
+    const deux = S.ui.supprEtape === 2;
+    return ecran(`${barre(lienRetour('#compte'), 'Compte')}
+      <section class="question">
+        <p class="kicker">Supprimer mon compte · ${deux ? 2 : 1} sur 2</p>
+        <h1 class="titre-q">${deux ? "C'est définitif." : 'Supprimer ton compte ?'}</h1>
+        ${deux ? '<p class="aide">Les copies effacées ne se retrouvent pas, même avec ta phrase secrète. Tes données restent sur ce téléphone.</p>'
+          : '<div class="encart"><div><p class="encart__titre">Ce qui s\'efface, sur le serveur</p><p class="aide">Ton adresse courriel et tes copies.</p></div><div><p class="encart__titre">Ce qui reste</p><p class="aide">Toutes tes données, sur ce téléphone.</p></div></div>'}
+        <button type="button" class="btn btn--danger" data-a="${deux ? 'compte-supprimer-ok' : 'compte-supprimer-1'}">${deux ? 'Supprimer définitivement' : 'Supprimer mon compte'}</button>
+        <button type="button" class="btn btn--second" data-a="go" data-to="#compte">Annuler</button>
+      </section>`);
+  }
+  function rSauvegarde() {
+    return ecran(`${barre(lienRetour('#moi'))}
+      ${bandeau()}
+      <div class="entete"><h1 class="titre-q">Sauvegarde et restauration</h1></div>
+      <div class="encart"><p class="encart__titre">La sauvegarde dans un fichier</p><p class="aide">Un fichier chiffré par ta phrase secrète, que tu gardes où tu veux, pour tout retrouver sur un autre téléphone. Elle vient avec Confort.</p><a class="lien-fort" href="#confort">Voir Confort</a></div>
+      <div class="champ-bloc"><p class="ligne-ico"><span class="point__ico">${I.cadenas}</span><span>${S.compte ? 'Ton compte garde déjà une copie de tes données, gratuitement.' : 'Le compte, gratuit, garde aussi une copie de tes données.'}</span></p>
+        <a class="lien-fort" href="#compte">${S.compte ? 'Voir ton compte' : 'Ouvrir un compte'}</a></div>
+      ${liste([rangee({ titre: 'Restaurer', sous: 'Depuis ton compte ou un fichier', href: '#restauration' })])}
+    `, { onglet: 'moi' });
+  }
+  function rRestauration() {
+    return ecran(`${barre(lienRetour('#sauvegarde'))}
+      ${bandeau()}
+      <div class="entete"><p class="kicker">Restauration</p><h1 class="titre-q">Retrouver tes données</h1><p class="aide">Elles remplaceront tout ce qui est sur ce téléphone.</p></div>
+      ${liste([
+        rangee({ titre: 'Depuis mon compte', sous: 'Gratuit : ta dernière copie, avec ta phrase secrète', href: '#restauration-compte', ico: I.cadenas }),
+        rangee({ titre: 'Depuis un fichier', sous: 'Avec Confort : un fichier de sauvegarde', href: '#restauration-fichier', ico: I.dossier }),
+      ])}
+      ${secondaires(btnTexte('Plus tard', 'go', 'data-to="#sauvegarde"'))}
+    `, { onglet: 'moi' });
+  }
+  function rRestaurationCompte() {
+    const L = S.ui.lien && S.ui.lien.but === 'restaurer' ? S.ui.lien : null;
+    return ecran(`${barre(lienRetour('#restauration'), 'Restauration')}
+      <section class="question">
+        <p class="kicker">Depuis ton compte</p>
+        <h1 class="titre-q"><label for="champ-adresse">Ton adresse courriel</label></h1>
+        <p class="aide" id="adresse-aide">Celle de ton compte. Un lien de connexion y part, sans mot de passe.</p>
+        ${champAdresse((L && L.adresse) || (S.compte && S.compte.adresse) || '', 'adresse-aide')}
+        <button type="button" class="btn btn--principal" data-a="compte-envoyer" data-b="restaurer">${I.envoyer}Envoyer le lien</button>
+        <p class="astuce" id="astuce" aria-live="polite"></p>
+        ${secondaires(btnTexte('Plus tard', 'go', 'data-to="#sauvegarde"'))}
+      </section>`);
+  }
+  function rRestaurationPhrase() {
+    return ecran(`${barre(lienRetour('#restauration'), 'Restauration')}
+      <section class="question">
+        <p class="kicker">Depuis ton compte</p>
+        <h1 class="titre-q"><label for="champ-phrase">Ta phrase secrète</label></h1>
+        ${S.ui.phraseFausse ? '<div class="encart encart--alerte" role="alert"><p class="encart__titre">Cette phrase ne correspond pas.</p><p class="aide">Rien n\'a changé sur ce téléphone. Essaie de nouveau.</p></div>' : ''}
+        <p class="aide" id="phrase-aide">Celle qui chiffre ta copie. Sans elle, personne ne peut l'ouvrir, pas même nous.</p>
+        <input class="champ" id="champ-phrase" type="password" autocomplete="current-password" aria-describedby="phrase-aide">
+        <button type="button" class="btn btn--principal" data-a="restauration-phrase">Continuer</button>
+        <p class="astuce" id="astuce" aria-live="polite"></p>
+        ${secondaires(btnTexte('Plus tard', 'go', 'data-to="#sauvegarde"'))}
+      </section>`);
+  }
+  function rRestaurationConfirmer() {
+    return ecran(`${barre(lienRetour('#restauration-phrase'), 'Restauration')}
+      <section class="question">
+        <p class="kicker">Depuis ton compte</p>
+        <h1 class="titre-q">Remplacer les données de ce téléphone ?</h1>
+        <div class="encart"><p class="encart__titre">Ta copie d'aujourd'hui, 14${NB}h${NB}02, remplacera toutes les données de ce téléphone.</p><p class="aide">Ce qui s'y trouve maintenant sera effacé.</p></div>
+        <button type="button" class="btn btn--principal" data-a="restauration-remplacer">Remplacer mes données</button>
+        <button type="button" class="btn btn--second" data-a="go" data-to="#restauration">Annuler</button>
+      </section>`);
+  }
+  function rRestaurationFaite() {
+    return ecran(`${barre('', 'Restauration')}
+      <section class="question">
+        <div class="carte carte--resultat" role="status">${ARCHE()}<span class="carte__coche" aria-hidden="true">${I.check}</span><p class="carte__kicker">Depuis ton compte</p><h1 class="carte__titre">Tes données sont de retour.</h1></div>
+        <p class="aide">Ta copie d'aujourd'hui, 14${NB}h${NB}02, est sur ce téléphone. Ton compte reste connecté et gardera la suite.</p>
+        <button type="button" class="btn btn--principal" data-a="go" data-to="#aujourdhui">Continuer</button>
+      </section>`);
+  }
+  function rRestaurationFichier() {
+    return ecran(`${barre(lienRetour('#restauration'), 'Restauration')}
+      <section class="question">
+        <p class="kicker">Depuis un fichier</p>
+        <h1 class="titre-q">Un fichier de sauvegarde</h1>
+        <p class="aide">Tu choisis ton fichier, tu écris ta phrase secrète, et tes données reviennent sur ce téléphone.</p>
+        <div class="encart"><p class="encart__titre">La restauration d'un fichier vient avec Confort.</p><p class="aide">Sur un nouveau téléphone, restaure d'abord tes achats, depuis l'écran Confort.</p></div>
+        <a class="btn btn--principal" href="#confort">Voir Confort</a>
+        <div class="champ-bloc"><p class="aide">Ton compte, gratuit, garde aussi une copie.</p><a class="lien-fort" href="#restauration-compte">Restaurer depuis mon compte</a></div>
+      </section>`);
+  }
+
+  /* ================= Signalement ================= */
+  const signalNeuf = (depuis, titre, html) => ({ depuis, titre, html, type: null, texte: '', capture: false, etat: null, fige: false });
+  const capturer = () => app.innerHTML.replace(/\s(?:id|for|href|tabindex|role|data-[\w-]+|aria-[\w-]+)="[^"]*"/g, '');
+  const TYPES_SIGNAL = { probleme: 'Un problème', idee: 'Une idée' };
+  const texteSignal = (G) => `${TYPES_SIGNAL[G.type] || 'Un message'} sur Ancréa (essai)\nÉcran${NB}: ${G.titre}\n\n${G.texte}`;
+  function rSignalement() {
+    const G = S.ui.signal || (S.ui.signal = signalNeuf('#moi', 'Moi', ''));
+    const tete = barre(btnFermer('signal-fermer'), 'Signalement');
+    const fin = {
+      envoye: ["Merci, c'est envoyé.", `Tu reviens à l'écran «${NB}${esc(G.titre)}${NB}».`],
+      copie: ['Ton message est copié.', "Colle-le dans un message à la personne qui t'a envoyé ce lien."],
+      'copie-echec': ["Ton message n'a pas pu être copié.", "Recopie-le dans un message à la personne qui t'a envoyé ce lien."],
+    }[G.etat];
+    if (fin) {
+      return ecran(`${tete}
+        <section class="question">
+          <div class="carte carte--resultat" role="status">${ARCHE()}<span class="carte__coche" aria-hidden="true">${I.check}</span><h1 class="carte__titre">${fin[0]}</h1></div>
+          <p class="aide">${fin[1]}</p>
+          ${G.etat === 'copie-echec' ? `<div class="encart"><p class="texte-copie">${esc(texteSignal(G))}</p></div>` : ''}
+          <button type="button" class="btn btn--second" data-a="signal-revenir">Revenir</button>
+        </section>`);
+    }
+    const echec = G.etat === 'echec';
+    return ecran(`${tete}
+      <section class="question">
+        ${echec ? '<div class="encart encart--alerte" role="alert"><p class="encart__titre">Pas de réseau : ton message attend.</p><p class="aide">Il reste gardé sur ce téléphone. Tu peux le renvoyer d\'ici, ou plus tard depuis Moi.</p></div>' : ''}
+        <h1 class="titre-q" id="sig-titre">Un problème, une idée ?</h1>
+        <div class="choix-liste" role="radiogroup" aria-labelledby="sig-titre">${Object.entries(TYPES_SIGNAL).map(([k, l]) => `<button type="button" class="choix" role="radio" aria-checked="${G.type === k}" data-a="signal-type" data-k="${k}"><span>${l}</span><span class="choix__marque" aria-hidden="true">${I.check}</span></button>`).join('')}</div>
+        <div class="champ-bloc"><label class="champ-libelle" for="signal-texte">Ton message</label><textarea class="champ" id="signal-texte" rows="3" aria-describedby="signal-aide">${esc(G.texte)}</textarea><p class="aide aide--petite" id="signal-aide">Quelques mots suffisent. Évite d'y écrire des noms.</p></div>
+        <div class="groupe-tete"><h2 class="titre-groupe">Ce qui part avec</h2><p class="groupe-tete__aide">Rien d'autre : ni compte, ni adresse.</p></div>
+        <div class="encart encart--infos"><dl class="infos">
+          <div class="infos__ligne"><dt>Écran</dt><dd>${esc(G.titre)}</dd></div>
+          <div class="infos__ligne"><dt>Version</dt><dd>${VERSION}</dd></div>
+          <div class="infos__ligne"><dt>Téléphone</dt><dd>${APPAREIL}</dd></div>
+        </dl></div>
+        ${G.html ? `<div class="capture">
+          <div class="vignette" aria-hidden="true"><div class="vignette__ecran" inert>${G.html}</div></div>
+          <div class="capture__corps">
+            <button type="button" class="choix" role="checkbox" aria-checked="${G.capture}" data-a="signal-capture" aria-describedby="capture-aide"><span>Joindre cette capture</span><span class="choix__marque" aria-hidden="true">${I.check}</span></button>
+            <p class="aide aide--petite" id="capture-aide">Elle montre l'écran tel que tu le voyais, tes mots compris. Elle part seulement si tu la coches.</p>
+          </div>
+        </div>` : ''}
+        <button type="button" class="btn btn--principal" data-a="signal-envoyer">${I.envoyer}${echec ? 'Renvoyer' : 'Envoyer'}</button>
+        <p class="astuce" id="astuce" aria-live="polite"></p>
+        ${secondaires(echec ? btnTexte('Plus tard', 'signal-plus-tard') : btnTexte('Annuler', 'signal-annuler'))}
+        <p class="aide aide--petite aide--centre">${S.secousse ? 'Secouer ton téléphone ouvre aussi cet écran. Tu peux couper la secousse dans Moi.' : "La secousse est coupée : cet écran s'ouvre depuis Moi."}</p>
+      </section>`);
+  }
+  function revenirDuSignal() { aller((S.ui.signal && S.ui.signal.depuis) || '#moi'); }
+  function finSignal(etat, fige) {
+    const G = S.ui.signal;
+    G.etat = etat;
+    G.fige = fige;
+    S.signalAttente = null;
+    if (courant.nom === 'signalement') rendre(true);
+  }
+  function partagerSignal(G) {
+    const texte = texteSignal(G);
+    const copier = () => {
+      const secours = () => {
+        const zone = document.createElement('textarea');
+        zone.value = texte;
+        zone.setAttribute('readonly', '');
+        zone.style.position = 'fixed';
+        zone.style.opacity = '0';
+        document.body.appendChild(zone);
+        zone.select();
+        let reussi = false;
+        try { reussi = document.execCommand('copy'); } catch (err) { reussi = false; }
+        zone.remove();
+        finSignal(reussi ? 'copie' : 'copie-echec', true);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(() => finSignal('copie', true), secours);
+      else secours();
+    };
+    if (navigator.share) {
+      navigator.share({ title: 'Un problème, une idée ? Ancréa', text: texte })
+        .then(() => finSignal('envoye', false))
+        .catch((err) => { if (!err || err.name !== 'AbortError') copier(); });
+    } else copier();
+  }
+  function secouer() {
+    if (!S.secousse || !courant || S.verrou) return;
+    if (['crise', 'verrou'].includes(courant.type) || courant.nom === 'signalement') return;
+    if (panneau.innerHTML) fermerEtats();
+    aller('#signalement');
   }
 
   /* ================= Crise ================= */
@@ -1073,12 +1529,11 @@
     gratitudes: ['moi', 'Gratitudes passées', 'Tes gratitudes, jour par jour, de la plus récente à la plus ancienne.', '#moi'],
     notifications: ['moi', 'Notifications', 'Chaque rappel, son heure, et son texte neutre qui ne dit rien de ta démarche.', '#moi'],
     'verrou-reglages': ['moi', 'Verrou et confidentialité', "Le verrou à l'ouverture, le code de l'application et l'écran masqué dans les applications récentes.", '#moi'],
-    confort: ['moi', 'Confort', "Ce que l'abonnement ajoute, sans rien retirer de ce qui est gratuit : résumés sans limite, sauvegarde, musiques.", '#moi'],
+    confort: ['moi', 'Confort', "Ce que l'abonnement ajoute, sans rien retirer de ce qui est gratuit : résumés sans limite, sauvegarde dans un fichier, musiques.", '#moi'],
     soutiens: ['moi', 'Soutiens', "Trois façons de soutenir l'application, qui ne débloquent rien.", '#moi'],
     export: ['moi', 'Export', 'Toutes tes données dans un fichier lisible, que tu gardes où tu veux.', '#moi'],
-    sauvegarde: ['moi', 'Sauvegarde et restauration', 'Un fichier chiffré par ta phrase secrète, pour tout retrouver sur un autre téléphone.', '#moi'],
-    effacement: ['moi', 'Effacer toutes mes données', 'Ce qui sera effacé, et la confirmation en deux temps.', '#moi'],
-    'a-propos': ['moi', 'À propos', "Ce que l'application n'est pas : ni les réunions, ni le parrain, ni un service de santé.", '#moi'],
+    effacement: ['moi', 'Effacer toutes mes données', () => ['Ce qui sera effacé, et la confirmation en deux temps.', ...(S.compte ? ['Ton compte et ses copies sur le serveur seront supprimés aussi.'] : [])], '#moi'],
+    licences: ['moi', 'Licences', "Les licences des bibliothèques de l'application et des musiques de méditation.", '#a-propos'],
     lexique: ['moi', 'Lexique', 'Les mots du programme, chacun expliqué en une phrase.', '#moi'],
     'parrain-saisie': ['moi', 'Modifier ton parrain', 'Son nom, son numéro et la forme « parrain » ou « marraine ».', '#parrain'],
     'ajouter-dependance': ['moi', 'Ajouter une dépendance', 'Le catalogue, ou une dépendance que tu écris, avec sa date de départ.', '#compteurs'],
@@ -1095,20 +1550,21 @@
   };
   for (let n = 6; n <= 12; n += 1) {
     const lignes = {
-      6: 'Être entièrement disposé à ce que Dieu enlève tes défauts : ce que le Gros Livre en dit, en quelques écrans courts.',
-      7: 'Demander humblement que tes défauts soient enlevés, et la prière de la 7<sup>e</sup> étape.',
-      8: 'La liste des personnes à qui tu as fait du tort, tirée de ton inventaire, et le consentement à réparer.',
-      9: "Faire amende honorable, sauf quand cela nuirait, en en parlant d'abord à Michel.",
-      10: "Continuer l'inventaire chaque jour, et admettre tes torts aussitôt.",
-      11: 'La prière et la méditation, le matin, pendant la journée et le soir.',
-      12: 'Le réveil spirituel, transmettre le message et vivre ces principes partout.',
+      6: () => `Être entièrement prêt à ce que ${S.pn} enlève tes défauts, même ceux auxquels tu tiens encore, et accepter de progresser patiemment : ce que le Douze et Douze en dit, en quelques écrans courts.`,
+      7: () => "Demander humblement que tes défauts soient enlevés. L'humilité n'est pas une humiliation : c'est demander de l'aide plutôt que tout exiger. Et la prière de la 7<sup>e</sup> étape.",
+      8: () => "La liste des personnes à qui tu as fait du tort, tirée de ton inventaire, sans oublier le tort que tu t'es fait. Pardonner d'abord, puis consentir à réparer.",
+      9: () => `Faire amende honorable directement, au bon moment, avec courage et prudence, sauf quand cela nuirait. Ta paix ne s'achète pas aux dépens d'un autre : en parler d'abord à ${S.parrain.prenom}.`,
+      10: () => "Continuer l'inventaire chaque jour : sur le moment quand une émotion déborde, le soir en faisant le bilan, et de temps en temps avec ton parrain. Admettre tes torts aussitôt, sans ressasser.",
+      11: () => `Prier et méditer pour garder le contact avec ${S.pn}, en ne demandant que de savoir ce qui est attendu de toi et la force de le faire. Le matin, pendant la journée et le soir.`,
+      12: () => "Le réveil spirituel que les étapes ont amené : ce qu'on ne pouvait pas seul devient possible. Transmettre le message à qui souffre encore, donner sans rien attendre, vivre ces principes partout.",
     };
     SIMPLES[`etape-${n}-decouvrir`] = ['plein', `${ord(n)} étape`, lignes[n], '#etapes'];
   }
   function rSimple(nom) {
     const [type, titre, ligne, retour] = SIMPLES[nom];
     const back = type === 'plein' ? (S.ui.origine && ['#etapes', '#aujourdhui'].includes(retour) ? retour : retour) : retour;
-    const corps = `<div class="entete"><h1 class="titre-q">${titre}</h1><p class="aide">${esc(ligne).replace(/&lt;(\/?)sup&gt;/g, '<$1sup>')}</p></div>`;
+    const val = typeof ligne === 'function' ? ligne() : ligne;
+    const corps = `<div class="entete"><h1 class="titre-q">${titre}</h1>${(Array.isArray(val) ? val : [val]).map((l) => `<p class="aide">${esc(l).replace(/&lt;(\/?)sup&gt;/g, '<$1sup>')}</p>`).join('')}</div>`;
     if (type === 'crise') return ecran(`${teteCrise()}${corps}`, { nuit: true });
     if (type === 'verrou') return ecran(`${barre(lienRetour(back))}${corps}`);
     if (type === 'moi') return ecran(`${barre(lienRetour(back))}${corps}`, { onglet: 'moi' });
@@ -1162,6 +1618,23 @@
     'pdf-resume': ['systeme', rPdf, FICHIER()],
     'feuille-partage': ['systeme', rFeuille, 'Partager'],
     navigateur: ['systeme', rNavigateur, 'Navigateur'],
+    compte: ['onglet', rCompte, 'Compte'],
+    'compte-lien': ['plein', rCompteLien, 'Regarde tes courriels'],
+    'compte-phrase': ['plein', rComptePhrase, 'Ta phrase secrète'],
+    'compte-supprimer': ['plein', rCompteSupprimer, 'Supprimer mon compte'],
+    courriel: ['systeme', rCourriel, 'Courriel'],
+    sauvegarde: ['onglet', rSauvegarde, 'Sauvegarde et restauration'],
+    restauration: ['onglet', rRestauration, 'Restauration'],
+    'restauration-compte': ['plein', rRestaurationCompte, 'Restauration'],
+    'restauration-phrase': ['plein', rRestaurationPhrase, 'Restauration'],
+    'restauration-confirmer': ['plein', rRestaurationConfirmer, 'Restauration'],
+    'restauration-faite': ['plein', rRestaurationFaite, 'Restauration'],
+    'restauration-fichier': ['plein', rRestaurationFichier, 'Restauration'],
+    signalement: ['plein', rSignalement, 'Un problème, une idée ?'],
+    noms: ['plein', rNoms, 'Personnes et organismes'],
+    nom: ['plein', rNom, 'Fiche d\'un nom'],
+    'reparation-faite': ['plein', rReparationFaite, 'Réparation faite'],
+    'a-propos': ['onglet', rAPropos, 'À propos'],
   };
   Object.keys(SIMPLES).forEach((k) => {
     const t = SIMPLES[k][0];
@@ -1193,11 +1666,24 @@
       if (!S.ui.depuisCarte) S.ui.reglageRetour = '#moi';
       S.ui.depuisCarte = false;
     }
-    if (nom === 'inventaire-ecrire' && p !== 'inventaire-ecrire') { S.ui.jet = []; S.ui.nouvelles = []; }
+    if (nom === 'inventaire-ecrire' && p !== 'inventaire-ecrire') { S.ui.jet = []; S.ui.nouvelles = []; if (p !== 'nom') S.ui.ecrirePour = ''; }
+    if (nom === 'noms' && p !== 'noms') S.ui.ajoutNom = false;
+    if (nom === 'reparation-faite' && p !== 'reparation-faite') S.ui.faite = { nom: S.ui.nom || 'Le contremaître Dubé', etape: 'date' };
     if (nom === 'inventaire-a-ranger' && p !== 'inventaire-a-ranger') S.ui.ranger = { idx: 0, pos: 0 };
     if (!nom.startsWith('inventaire')) S.ui.nouvelles = [];
     if (nom === 'resume' && p !== 'resume') S.ui.resumeEtat = null;
     if (nom === 'verrou') S.ui.bio = false;
+    if (nom === 'compte-phrase' && p !== 'compte-phrase') S.ui.phraseMode = 'mots';
+    if (nom === 'compte-supprimer' && p !== 'compte-supprimer') S.ui.supprEtape = 1;
+    if (nom === 'restauration-phrase' && p !== 'restauration-phrase') S.ui.phraseFausse = false;
+    if (nom === 'signalement' && p !== 'signalement' && !(prec && prec.type === 'crise' && S.ui.signal)) {
+      S.ui.signal = S.ui.signalReprise && S.signalAttente
+        ? { ...S.signalAttente, depuis: '#moi', etat: 'echec', fige: false }
+        : signalNeuf(prec ? `#${prec.nom}` : '#moi', prec ? prec.titre : 'Moi', prec ? capturer() : '');
+      const z = app.querySelector(':scope > .ecran--onglets');
+      S.ui.signal.y = z ? z.scrollTop : lireY();
+      S.ui.signalReprise = false;
+    }
   }
 
   function naviguer() {
@@ -1210,16 +1696,21 @@
       history.replaceState(null, '', '#verrou');
     }
     const prec = courant;
-    if (prec && prec.nom !== nom) {
+    const retourSignal = !!(prec && prec.nom === 'signalement' && S.ui.signal && S.ui.signal.depuis === `#${nom}`);
+    if (prec && prec.nom !== nom && !retourSignal) {
       if (def[0] === 'crise' && prec.type !== 'crise') S.ui.criseRetour = `#${prec.nom}`;
       if (def[0] === 'systeme' && prec.type !== 'systeme') S.ui.sysRetour = `#${prec.nom}`;
-      if (def[0] === 'plein' && prec.type === 'onglet') S.ui.origine = `#${prec.nom}`;
+      if (def[0] === 'plein' && prec.type === 'onglet' && nom !== 'signalement') S.ui.origine = `#${prec.nom}`;
     }
     if (S.ui.toast && S.ui.toast.pour !== `#${nom}`) S.ui.toast = null;
     const meme = prec && prec.nom === nom;
-    if (!meme) entrer(nom, prec);
+    if (!meme && !retourSignal) entrer(nom, prec);
     courant = { nom, type: def[0], rendu: def[1], titre: def[2] };
-    rendre(!meme);
+    rendre(!meme && !retourSignal);
+    if (retourSignal) {
+      const z = app.querySelector(':scope > .ecran--onglets');
+      if (z) z.scrollTop = S.ui.signal.y || 0; else allerY(S.ui.signal.y || 0);
+    }
   }
 
   const dansLeCadre = () => getComputedStyle(app).overflowY !== 'visible';
@@ -1229,10 +1720,11 @@
   function rendre(haut = true) {
     minuteurs.forEach((t) => { clearTimeout(t); clearInterval(t); });
     minuteurs = [];
-    const ancien = app.querySelector('.ecran--onglets, .doc-zone');
+    const ZONE = ':scope > .ecran--onglets, :scope > .systeme > .doc-zone';
+    const ancien = app.querySelector(ZONE);
     const y = ancien ? ancien.scrollTop : lireY();
     app.innerHTML = typo(courant.rendu());
-    const zone = app.querySelector('.ecran--onglets, .doc-zone');
+    const zone = app.querySelector(ZONE);
     document.body.classList.toggle('theme-nuit', !!app.querySelector('.ecran--nuit'));
     document.title = `${courant.titre} · Ancréa`;
     if (haut) {
@@ -1262,6 +1754,9 @@
         if (reste <= 0) { S.ui.min.fini = true; rafraichir(); return; }
         if (el) el.textContent = formatTemps(reste);
       }, 250));
+    }
+    if (nom === 'signalement' && S.ui.signal && S.ui.signal.etat === 'envoye' && !S.ui.signal.fige) {
+      minuteurs.push(setTimeout(revenirDuSignal, 1800));
     }
     if (nom === 'matin-demande' && S.ui.appuiSimule) {
       S.ui.appuiSimule = false;
@@ -1310,7 +1805,9 @@
     if (!champ || !zone) return;
     const q = norm(champ.value);
     if (!q) { zone.innerHTML = ''; return; }
-    const noms = tousLesNoms().filter((n) => { const k = norm(n); return k.startsWith(q) || k.split(/[\s'’()-]+/).some((w) => w.startsWith(q)); }).slice(0, 5);
+    const trouves = tousLesNoms().filter((n) => { const k = norm(n); return k.startsWith(q) || k.split(/[\s'’()-]+/).some((w) => w.startsWith(q)); });
+    const moi = trouves.find((n) => norm(n) === norm(MOI_MEME));
+    const noms = trouves.filter((n) => n !== moi).slice(0, moi ? 4 : 5).concat(moi ? [moi] : []);
     zone.innerHTML = typo(noms.map((n) => { const c = compteNom(n); return `<button type="button" class="proposition" data-a="choisir-nom" data-v="${esc(n)}">${I.personne}<span>${esc(n)}</span><span class="proposition__sous" aria-hidden="true">${c ? `${c}${NB}entrée${c > 1 ? 's' : ''}` : ''}</span></button>`; }).join(''));
   }
   function majRangement() {
@@ -1319,7 +1816,7 @@
     const vide = !c.value.trim();
     app.querySelectorAll('[data-a="ranger"]').forEach((b) => b.setAttribute('aria-disabled', String(vide)));
   }
-  document.addEventListener('input', (e) => { if (e.target.id === 'champ-nom') { majPropositions(); majRangement(); } });
+  document.addEventListener('input', (e) => { if (e.target.id === 'champ-nom') { majPropositions(); majRangement(); } if (e.target.id === 'signal-texte') { astuce(''); if (S.ui.signal) S.ui.signal.texte = e.target.value.trim(); } });
   document.addEventListener('mousedown', (e) => { if (courant && courant.nom === 'inventaire-ecrire' && e.target.closest('[data-a="ranger"], [data-a="jet-a-ranger"]')) e.preventDefault(); });
 
   /* ================= Actions ================= */
@@ -1378,21 +1875,23 @@
     'eclair-fin': () => finir('Ton bilan éclair est fait.'),
     'demande-continuer': () => { if (!S.ui.eclair) S.ui.eclair = { q: 1 }; aller('#bilan-eclair'); },
     'eclair-nom': () => {
-      const nom = valeur('champ-nom');
-      if (!nom) { astuce('Écris un nom, ou choisis-en un.'); return; }
-      const existant = tousLesNoms().find((n) => norm(n) === norm(nom));
-      if (!existant) S.nomsAjoutes.push(nom);
-      S.ui.reparation = { nom: existant || nom };
+      const saisi = valeur('champ-nom');
+      if (!saisi) { astuce('Écris un nom, ou choisis-en un.'); return; }
+      const nom = tousLesNoms().find((n) => norm(n) === norm(saisi)) || saisi;
+      S.bilans.push({ nom, date: S.date });
+      derangerNom(nom);
+      setRep(nom, 'question', { date: S.date, source: 'Bilan éclair' });
+      S.ui.reparation = { nom };
       aller('#nuisance');
     },
     'choisir-nom': (d) => { const c = document.getElementById('champ-nom'); if (c) { c.value = d.v; c.focus(); } document.getElementById('propositions').innerHTML = ''; majRangement(); },
     nuisance: (d) => {
-      if (d.v === 'non') { aller('#plan-reparation'); return; }
       const nom = S.ui.reparation ? S.ui.reparation.nom : 'Le contremaître Dubé';
-      if (!S.attente.some((x) => norm(x.nom) === norm(nom))) S.attente.push({ nom, date: S.date });
+      if (d.v === 'non') { setRep(nom, 'prete'); aller('#plan-reparation'); return; }
+      setRep(nom, 'attente', { date: S.date });
       aller('#reparation-attente');
     },
-    'attente-fait': () => { const nom = S.ui.reparation && S.ui.reparation.nom; S.attente = S.attente.filter((x) => norm(x.nom) !== norm(nom)); aller('#plan-reparation'); },
+    'attente-fait': () => { const nom = (S.ui.reparation && S.ui.reparation.nom) || 'Le contremaître Dubé'; setRep(nom, 'prete'); aller('#plan-reparation'); },
     'attente-plus-tard': () => finir(`Ta réparation attend ton échange avec ${S.parrain.prenom}. Tu la retrouves sur sa fiche.`),
 
     'ouvrir-etape': (d) => {
@@ -1429,7 +1928,7 @@
       S.ui.jet.push({ s: 'aRanger', texte });
       majJet(`Gardé dans «${NB}À ranger${NB}».`);
     },
-    'jet-terminer': () => { const n = S.ui.jet.length; finir(n ? `${n}${NB}ajout${n > 1 ? 's' : ''} dans ton inventaire.` : '', '#inventaire'); },
+    'jet-terminer': () => { const n = S.ui.jet.length; finir(n ? `${n}${NB}ajout${n > 1 ? 's' : ''} dans ton inventaire.` : '', S.ui.ecrirePour ? '#nom' : '#inventaire'); },
     'ranger-garder': () => { const R = S.ui.ranger; R.idx += 1; R.pos += 1; suiteRanger(''); },
     'ouvrir-colonne': (d) => { S.ui.colonne = initColonne(S.ui.section || 'ressentiments', d.k); S.ui.ajoutDefaut = false; aller('#inventaire-colonne'); },
     'col-multi': (d, el) => {
@@ -1440,12 +1939,8 @@
       el.setAttribute('aria-pressed', String(i < 0));
     },
     'defaut-ouvrir': () => { S.ui.ajoutDefaut = true; rafraichir(); const c = document.getElementById('champ-defaut'); if (c) c.focus(); },
-    'defaut-ajouter': () => {
-      const v = valeur('champ-defaut');
-      S.ui.ajoutDefaut = false;
-      if (v && !S.defautsPerso.concat(DEFAUTS).some((x) => norm(x) === norm(v))) { S.defautsPerso.push(v); const C = S.ui.colonne; (C.tmp = C.tmp || []).push(v); }
-      rafraichir();
-    },
+    'defaut-ajouter': () => ajouterDefaut(valeur('champ-defaut')),
+    'defaut-propose': (d) => ajouterDefaut(d.v),
     'col-continuer': () => {
       const C = S.ui.colonne;
       const q = Q[C.k];
@@ -1527,6 +2022,100 @@
     'sys-raccrocher': () => { S.ui.enAppel = false; aller(S.ui.sysRetour || '#aujourdhui'); },
     'sys-envoyer': () => { S.ui.envoye = valeur('msg') || S.message; rafraichir(); },
 
+    'reparation-abordee': (d) => {
+      setRep(d.v, 'prete');
+      toastIci(`La réparation envers «${NB}${esc(d.v)}${NB}» est abordée : son plan est ouvert.`);
+      rafraichir();
+    },
+
+    'ouvrir-nom': (d) => { S.ui.nom = d.v; aller('#nom'); },
+    'nom-ouvrir': () => { S.ui.ajoutNom = true; rafraichir(); const c = document.getElementById('champ-nom'); if (c) c.focus(); },
+    'nom-ajouter': () => {
+      const saisi = valeur('champ-nom');
+      if (!saisi) { astuce('Écris un nom, ou choisis-en un.'); return; }
+      const nom = tousLesNoms().find((n) => norm(n) === norm(saisi)) || saisi;
+      const dejaLa = nomsDeLaListe().some((n) => norm(n) === norm(nom));
+      if (!dejaLa) { derangerNom(nom); if (!nomsConnus().some((n) => norm(n) === norm(nom))) S.nomsAjoutes.push(nom); }
+      S.ui.ajoutNom = false;
+      toastIci(dejaLa ? `«${NB}${esc(nom)}${NB}» est déjà dans ta liste.` : `«${NB}${esc(nom)}${NB}» est dans ta liste.`);
+      rafraichir();
+    },
+    'nom-ecrire': () => { S.ui.ecrirePour = S.ui.nom; aller('#inventaire-ecrire'); },
+    'nom-nuisance': () => { S.ui.reparation = { nom: S.ui.nom }; aller('#nuisance'); },
+    'nom-echange-fait': () => { S.ui.reparation = { nom: S.ui.nom }; ACTIONS['attente-fait'](); },
+    'nom-faite': () => aller('#reparation-faite'),
+    'nom-ranger': () => { const r = repDe(S.ui.nom); rangerNom(S.ui.nom, (r && r.date) || S.date); },
+    'faite-enregistrer': () => {
+      const F = S.ui.faite;
+      const el = document.getElementById('faite-date');
+      const date = (el && el.value && el.value <= S.date) ? el.value : S.date;
+      setRep(F.nom, 'faite', { date, recit: valeur('faite-recit') });
+      S.fil.unshift({ date, texte: `Réparation faite : ${esc(F.nom)}` });
+      F.etape = 'ranger';
+      toastIci('La réparation est notée, avec sa date, dans le fil du chemin.');
+      rendre(true);
+    },
+    'faite-ranger': () => { const F = S.ui.faite; rangerNom(F.nom, (repDe(F.nom) || {}).date || S.date); },
+    'faite-garder': () => finir(`«${NB}${esc(S.ui.faite.nom)}${NB}» reste dans ta liste.`, '#nom'),
+
+    'compte-envoyer': (d) => {
+      const a = valeur('champ-adresse');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)) { astuce('Écris une adresse courriel complète, comme nom@exemple.ca.'); return; }
+      S.ui.lien = { but: d.b, adresse: a, expire: false };
+      aller('#compte-lien');
+    },
+    'lien-code': () => {
+      const c = valeur('champ-code').replace(/\D/g, '');
+      if (c.length !== 6) { astuce('Saisis les six chiffres du courriel.'); return; }
+      if (c !== CODE.replace(/\D/g, '')) { astuce('Ce code ne correspond pas à celui du courriel.'); return; }
+      connecter();
+    },
+    'lien-connecter': () => connecter(),
+    'lien-renvoyer': () => { lien().expire = false; toastIci('Un nouveau courriel est parti.'); rendre(true); },
+    'phrase-garder': () => { S.phrase = true; ouvrirCompte(); },
+    'phrase-autres': () => { S.ui.motsIndex = (S.ui.motsIndex || 0) + 1; rafraichir(); },
+    'phrase-ecrire': () => { S.ui.phraseMode = 'ecrite'; rendre(true); },
+    'phrase-mots': () => { S.ui.phraseMode = 'mots'; rendre(true); },
+    'phrase-creer': () => {
+      const a = (document.getElementById('phrase-1') || {}).value || '';
+      const b = (document.getElementById('phrase-2') || {}).value || '';
+      if (a.length < 12) { astuce('Ta phrase doit avoir douze caractères au moins.'); return; }
+      if (a !== b) { astuce('Les deux saisies ne sont pas pareilles. Écris-la de nouveau.'); return; }
+      S.phrase = true;
+      ouvrirCompte();
+    },
+    'compte-deconnecter': () => { S.compte = null; S.ui.lien = null; finir('Tu es déconnecté. Tes données restent sur ce téléphone, ta copie sur le serveur.', '#compte'); },
+    'compte-supprimer-1': () => { S.ui.supprEtape = 2; rendre(true); },
+    'compte-supprimer-ok': () => { S.compte = null; S.ui.lien = null; finir('Ton compte est supprimé, avec ses copies sur le serveur. Tes données restent sur ce téléphone.', '#compte'); },
+    'restauration-phrase': () => {
+      if (!valeur('champ-phrase')) { astuce('Écris ta phrase secrète.'); return; }
+      S.ui.phraseFausse = false;
+      aller('#restauration-confirmer');
+    },
+    'restauration-remplacer': () => { S.compte = { ...compteExemple(), adresse: lien().adresse }; S.phrase = true; S.ui.lien = null; aller('#restauration-faite'); },
+
+    signaler: () => aller('#signalement'),
+    'signal-reprendre': () => { S.ui.signalReprise = true; aller('#signalement'); },
+    'signal-type': (d, el) => { S.ui.signal.type = d.k; el.parentElement.querySelectorAll('[role="radio"]').forEach((b) => b.setAttribute('aria-checked', String(b === el))); },
+    'signal-capture': (d, el) => { const G = S.ui.signal; G.capture = !G.capture; el.setAttribute('aria-checked', String(G.capture)); },
+    'signal-envoyer': () => {
+      const G = S.ui.signal;
+      G.texte = valeur('signal-texte');
+      if (!G.texte) { astuce("Écris quelques mots d'abord."); return; }
+      if (ESSAI) { partagerSignal(G); return; }
+      finSignal('envoye', false);
+    },
+    'signal-annuler': () => revenirDuSignal(),
+    'signal-revenir': () => revenirDuSignal(),
+    'signal-plus-tard': () => {
+      const G = S.ui.signal;
+      G.texte = valeur('signal-texte') || G.texte;
+      S.signalAttente = { ...G, etat: 'echec' };
+      revenirDuSignal();
+    },
+    'signal-fermer': () => ACTIONS[S.ui.signal && S.ui.signal.etat === 'echec' ? 'signal-plus-tard' : 'signal-annuler'](),
+    secousse: () => { S.secousse = !S.secousse; rafraichir(); },
+
     'etats-ouvrir': () => ouvrirEtats(),
     'etats-fermer': () => fermerEtats(),
     'etats-voile': (d, el, e) => { if (e.target === el) fermerEtats(); },
@@ -1536,13 +2125,35 @@
   function ajouterEntree(s, texte, date) {
     const SEC = SECTIONS[s];
     let t = texte;
-    if (SEC.tete === 'nom') { const ex = tousLesNoms().find((n) => norm(n) === norm(t)); if (ex) t = ex; }
+    if (SEC.tete === 'nom') { const ex = tousLesNoms().find((n) => norm(n) === norm(t)); if (ex) t = ex; derangerNom(t); }
     const e = { [SEC.tete]: t };
     SEC.cols.forEach((k) => { e[Q[k].champ] = Q[k].type === 'multi' ? [] : ''; });
     S.inv[s].push(e);
     S.ui.nouvelles.push(e);
     if (!S.derniere[s] || S.derniere[s] < date) S.derniere[s] = date;
     return e;
+  }
+  function connecter() {
+    const L = lien();
+    if (L.expire) { aller('#compte-lien'); return; }
+    if (L.but === 'restaurer') { aller('#restauration-phrase'); return; }
+    if (!S.phrase) { aller('#compte-phrase'); return; }
+    ouvrirCompte();
+  }
+  function ouvrirCompte() {
+    S.compte = { adresse: lien().adresse, derniere: `aujourd'hui, ${heureMaintenant()}`, etat: null };
+    S.ui.lien = null;
+    finir('Ton compte est ouvert. Ta première copie est partie, chiffrée.', '#compte');
+  }
+  function rangerNom(nom, date) {
+    derangerNom(nom);
+    S.ranges.push({ nom, date });
+    finir(`«${NB}${esc(nom)}${NB}» est rangé avec les réparations faites. Ses entrées restent dans ton inventaire.`, '#noms');
+  }
+  function ajouterDefaut(v) {
+    S.ui.ajoutDefaut = false;
+    if (v && !S.defautsPerso.concat(DEFAUTS).some((x) => norm(x) === norm(v))) { S.defautsPerso.push(v); const C = S.ui.colonne; (C.tmp = C.tmp || []).push(v); }
+    rafraichir();
   }
   function majJet(msg) {
     const c = document.getElementById('champ-nom');
@@ -1593,6 +2204,16 @@
     'crise-minuterie': [['minuterie-fin', 'Minuterie terminée']],
     inventaire: [['inventaire-vide', 'Inventaire vide']],
     'inventaire-a-ranger': [['rien-a-ranger', 'Rien à ranger']],
+    moi: [['signal-coupe', 'Secousse coupée'], ['signal-attente', 'Message en attente']],
+    compte: [['compte-sans', 'Sans compte'], ['compte-envoye', 'Lien envoyé'], ['compte-expire', 'Lien expiré'], ['compte-avec', 'Avec compte'], ['compte-reseau', 'Sans réseau'], ['compte-attente', 'Copie en attente']],
+    'compte-lien': [['compte-envoye', 'Lien envoyé'], ['compte-expire', 'Lien expiré'], ['courriel-ouvrir', 'Le courriel']],
+    'compte-phrase': [['phrase-mots', 'Cinq mots proposés'], ['phrase-ecrite', 'Phrase écrite deux fois']],
+    'compte-supprimer': [['suppr-1', 'Première confirmation'], ['suppr-2', 'Seconde confirmation']],
+    'restauration-phrase': [['phrase-fausse', 'Phrase fausse']],
+    signalement: [['signal-envoye', 'Envoyé'], ['signal-echec', "Échec de l'envoi"], ['signal-coupe', 'Secousse coupée']],
+    noms: [['noms-vide', 'Liste vide'], ['nom-range', 'Un nom rangé']],
+    nom: [['nom-sans', 'Fiche sans réparation'], ['nom-range', 'Un nom rangé']],
+    'reparation-faite': [['faite-ranger', 'Proposition de ranger']],
   };
   function ouvrirEtats() {
     const b = (k, l, on = false) => `<button type="button" data-a="etat" data-k="${k}" aria-pressed="${on}">${l}</button>`;
@@ -1603,7 +2224,7 @@
         ${b('matin', `Matin (7${NB}h${NB}10)`, S.moment === 'matin')}${b('journee', `Journée (13${NB}h${NB}05)`, S.moment === 'journee')}${b('soir', `Soir (20${NB}h${NB}40)`, S.moment === 'soir')}${b('lendemain', 'Le lendemain', S.lendemain)}
       </div></div>
       <div class="etats-groupe"><p class="kicker">Situations</p><div class="etats-boutons">
-        ${b('verrou', 'Verrou', S.verrou)}${b('carte-crise', 'Carte de réglage des actions de crise', S.carteCrise)}
+        ${b('verrou', 'Verrou', S.verrou)}${b('carte-crise', 'Carte de réglage des actions de crise', S.carteCrise)}${b('compte', 'Avec un compte', !!S.compte)}${b('secouer', 'Secouer le téléphone')}
       </div></div>
       ${propres.length ? `<div class="etats-groupe"><p class="kicker">Cet écran</p><div class="etats-boutons">${propres.map(([k, l]) => b(k, l)).join('')}</div></div>` : ''}
       <div class="etats-groupe"><div class="etats-boutons">${b('reset', 'Repartir des données de départ')}</div></div>
@@ -1654,7 +2275,53 @@
       rafraichir();
       return;
     }
-    if (k === 'rien-a-ranger') { S.aRanger = []; S.ui.ranger = { idx: 0, pos: 0 }; rafraichir(); }
+    if (k === 'rien-a-ranger') { S.aRanger = []; S.ui.ranger = { idx: 0, pos: 0 }; rafraichir(); return; }
+    if (k === 'compte') { S.compte = S.compte ? null : compteExemple(); if (S.compte) S.phrase = true; rafraichir(); return; }
+    if (k === 'secouer') { secouer(); return; }
+    if (k === 'compte-sans') { S.compte = null; S.ui.lien = null; aller('#compte'); return; }
+    if (['compte-avec', 'compte-reseau', 'compte-attente'].includes(k)) { S.compte = compteExemple({ 'compte-reseau': 'reseau', 'compte-attente': 'attente' }[k] || null); S.phrase = true; aller('#compte'); return; }
+    if (k === 'compte-envoye' || k === 'compte-expire') {
+      S.compte = null;
+      S.ui.lien = { but: (S.ui.lien && S.ui.lien.but) || 'ouvrir', adresse: (S.ui.lien && S.ui.lien.adresse) || ADRESSE, expire: k === 'compte-expire' };
+      aller('#compte-lien');
+      return;
+    }
+    if (k === 'courriel-ouvrir') { aller('#courriel'); return; }
+    if (k === 'phrase-mots' || k === 'phrase-ecrite') { S.ui.phraseMode = k === 'phrase-mots' ? 'mots' : 'ecrite'; rafraichir(); return; }
+    if (k === 'suppr-1' || k === 'suppr-2') { S.ui.supprEtape = k === 'suppr-2' ? 2 : 1; rafraichir(); return; }
+    if (k === 'phrase-fausse') { S.ui.phraseFausse = true; rafraichir(); return; }
+    if (k === 'signal-envoye') { Object.assign(S.ui.signal, { etat: 'envoye', fige: true }); rendre(true); return; }
+    if (k === 'signal-echec') {
+      const G = S.ui.signal;
+      G.texte = valeur('signal-texte') || G.texte || "L'écran est resté figé quand j'ai touché Continuer.";
+      G.type = G.type || 'probleme';
+      G.etat = 'echec';
+      rendre(true);
+      return;
+    }
+    if (k === 'signal-coupe') { S.secousse = false; rafraichir(); return; }
+    if (k === 'signal-attente') { S.signalAttente = { ...signalNeuf('#moi', 'Inventaire', ''), type: 'probleme', texte: "L'écran est resté figé quand j'ai touché Continuer.", etat: 'echec' }; rafraichir(); return; }
+    if (k === 'noms-vide') {
+      S.inv = { ressentiments: [], peurs: [], torts: [], relations: [] };
+      S.aRanger = [];
+      S.derniere = { ressentiments: null, peurs: null, torts: null, relations: null };
+      S.bilans = [];
+      S.reps = [];
+      S.ranges = [];
+      S.nomsAjoutes = [];
+      rafraichir();
+      return;
+    }
+    if (k === 'nom-range') {
+      const nom = 'Le contremaître Dubé';
+      setRep(nom, 'faite', { date: '2026-12-16' });
+      if (!rangeDe(nom)) S.ranges.push({ nom, date: '2026-12-16' });
+      if (courant.nom === 'nom') S.ui.nom = nom;
+      rafraichir();
+      return;
+    }
+    if (k === 'nom-sans') { S.ui.nom = 'Mon père (Réjean)'; rafraichir(); return; }
+    if (k === 'faite-ranger') { S.ui.faite.etape = 'ranger'; rafraichir(); }
   }
 
   /* ================= Délégation ================= */
@@ -1669,6 +2336,23 @@
   });
   if (btnEtats) btnEtats.addEventListener('click', () => (panneau.innerHTML ? fermerEtats() : ouvrirEtats()));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panneau.innerHTML) fermerEtats(); });
+  if ('DeviceMotionEvent' in window) {
+    let pics = [];
+    let calme = 0;
+    try {
+      window.addEventListener('devicemotion', (e) => {
+        const a = e.acceleration && e.acceleration.x !== null ? e.acceleration : e.accelerationIncludingGravity;
+        if (!a || a.x === null) return;
+        const g = a === e.acceleration ? 0 : 9.81;
+        const force = Math.abs(Math.hypot(a.x || 0, a.y || 0, a.z || 0) - g);
+        const t = Date.now();
+        if (force < 15 || t < calme) return;
+        if (pics.length && t - pics[pics.length - 1] < 90) return;
+        pics = pics.filter((p) => t - p < 900).concat(t);
+        if (pics.length >= 3) { pics = []; calme = t + 2000; secouer(); }
+      });
+    } catch (err) { /* capteur absent */ }
+  }
   const telephone = document.getElementById('telephone');
   function ajusterCadre() {
     if (!telephone) return;
