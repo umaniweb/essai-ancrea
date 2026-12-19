@@ -451,8 +451,7 @@ textarea.champ { min-height: 120px; }
 
 /* ---------- Verrou ---------- */
 .verrou { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e5); text-align: center; }
-.verrou__signe { width: 96px; height: 96px; }
-.verrou__nom { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; }
+.verrou__logo { display: block; width: auto; height: 64px; }
 
 /* ---------- Écrans du système (simulés) ---------- */
 .systeme { min-height: var(--haut); background: #F1F1F4; color: #1B1B1F; font-family: var(--police-systeme); display: flex; flex-direction: column; }
@@ -594,7 +593,8 @@ body.theme-nuit #etats-btn { background: #2D3157; color: var(--nuit-texte-2); }
 .courriel { flex: 1; background: #FFFFFF; padding: 20px 18px 28px; display: flex; flex-direction: column; gap: 18px; }
 .courriel__objet { font-size: 22px; font-weight: 500; line-height: 1.25; }
 .courriel__de { display: flex; align-items: center; gap: 12px; }
-.courriel__avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--corail); color: var(--nuit); font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+.courriel__avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--nuit); overflow: hidden; flex: none; }
+.courriel__avatar svg { display: block; width: 100%; height: 100%; }
 .courriel__qui { display: flex; flex-direction: column; min-width: 0; }
 .courriel__nom { font-weight: 600; font-size: 16px; }
 .courriel__meta { font-size: 13px; color: var(--sys-texte-2); overflow-wrap: anywhere; }
