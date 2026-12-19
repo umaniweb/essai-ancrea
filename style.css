@@ -105,6 +105,9 @@ sup { font-size: .66em; line-height: 0; vertical-align: .5em; }
 .barre { display: flex; align-items: center; gap: var(--e3); min-height: 52px; padding: 0 var(--e1); }
 .barre__titre { flex: 1; min-width: 0; font-weight: 800; font-size: var(--t-titre); line-height: 1.2; }
 .barre__page { flex: 1; min-width: 0; font-weight: 800; font-size: 34px; line-height: 1.05; letter-spacing: -0.025em; }
+.barre__marque { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.barre__marque .compteurs { flex: none; }
+.logo-entete { display: block; height: 26px; width: auto; }
 .btn-rond {
   width: 48px; height: 48px; flex: none; border: 0; border-radius: var(--r-pilule);
   background: var(--peche); color: var(--nuit);
